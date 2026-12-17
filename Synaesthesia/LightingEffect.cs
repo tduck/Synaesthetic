@@ -12,14 +12,14 @@ namespace Synaesthesia
     public abstract class LightingEffect
     {
         protected MainWindow m_mainWindow;
-        protected LampArray m_lampArray;
+        protected ILampDevice m_lampArray;
 
         protected int m_currentlyPlayingRefreshFrameCount = 0;
         protected int m_effectFramesRemaining = 0;
 
         protected int[] m_lampIndices;
 
-        public LightingEffect(MainWindow mainWindow, LampArray lampArray)
+        public LightingEffect(MainWindow mainWindow, ILampDevice lampArray)
         {
             m_mainWindow = mainWindow;
             m_lampArray = lampArray;
@@ -27,12 +27,21 @@ namespace Synaesthesia
             m_lampIndices = Enumerable.Range(0, m_lampArray.LampCount).ToArray();
         }
 
+        // The effect to play on real hardware
         public abstract ILampArrayEffect GetEffect();
+
+        // The next frame of colors, for the on-screen preview
+        public abstract Windows.UI.Color[] RenderFrame();
+
+        protected LampArray HardwareLampArray => ((HardwareLampDevice)m_lampArray).LampArray;
 
         private static readonly object s_lastRequestTimeLock = new();
         private static DateTime s_lastRequestTime = DateTime.MinValue;
 
-        public void RefreshNowPlayingIfNeeded()
+        public void RefreshNowPlayingIfNeeded() => RefreshNowPlayingIfNeeded(m_mainWindow);
+
+        // Shared by the effects and the main window so Spotify is asked at most once a second
+        public static void RefreshNowPlayingIfNeeded(MainWindow mainWindow)
         {
             bool updateNowPlaying = false;
             lock (s_lastRequestTimeLock)
@@ -47,7 +56,7 @@ namespace Synaesthesia
 
             if (updateNowPlaying)
             {
-                m_mainWindow.NotifyNowPlayingRequested();
+                mainWindow.NotifyNowPlayingRequested();
             }
         }
 

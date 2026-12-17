@@ -162,7 +162,7 @@ namespace Synaesthesia
 
         private Dictionary<Pitch, List<int>> m_pitchMap = new();
 
-        public PitchVisualizerEffect(MainWindow mainWindow, LampArray lampArray) : base(mainWindow, lampArray)
+        public PitchVisualizerEffect(MainWindow mainWindow, ILampDevice lampArray) : base(mainWindow, lampArray)
         {
             if (m_lampArray.SupportsVirtualKeys)
             {
@@ -185,7 +185,7 @@ namespace Synaesthesia
             }
         }
 
-        protected override void DoCustomEffectUpdate(LampArrayUpdateRequestedEventArgs args)
+        protected override void DoCustomEffectUpdate()
         {
             if (m_audioAnalysis != null && m_currentlyPlaying != null)
             {
@@ -250,12 +250,11 @@ namespace Synaesthesia
                         // TODO: Support for non-vk devices
                     }                    
 
-                    args.SetColorsForIndices(m_lampColors, m_lampIndices);
                 }                
             }
             else
             {
-                args.SetColor(MainWindow.SpotifyGreenColor);
+                Array.Fill(m_lampColors, MainWindow.SpotifyGreenColor);
             }
         }
     }

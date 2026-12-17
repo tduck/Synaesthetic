@@ -109,6 +109,16 @@ namespace Synaesthesia
         public string CurrentArtworkUrl { get => m_currentArtworkUrl; }
 
         private string m_selectedMode = "";
+        public string SelectedMode { get => m_selectedMode; }
+
+        private PreviewWindow m_previewWindow;
+        private readonly DispatcherQueueTimer m_nowPlayingTimer;
+        private readonly DispatcherQueueTimer m_positionTimer;
+        private readonly DispatcherQueueTimer m_seekTimer;
+        private bool m_updatingPosition;
+        private readonly DispatcherQueueTimer m_volumeRefreshTimer;
+        private readonly DispatcherQueueTimer m_volumeSendTimer;
+        private bool m_updatingVolume;
 
         public MainWindow()
         {
@@ -128,6 +138,33 @@ namespace Synaesthesia
             m_deviceWatcher.Start();
 
             m_spotifyConnection = new SpotifyConnection(this);
+
+            // Poll even when no lighting effect is running
+            m_nowPlayingTimer = m_dispatcher.CreateTimer();
+            m_nowPlayingTimer.Interval = TimeSpan.FromSeconds(1);
+            m_nowPlayingTimer.Tick += (_, _) => LightingEffect.RefreshNowPlayingIfNeeded(this);
+            m_nowPlayingTimer.Start();
+
+            m_positionTimer = m_dispatcher.CreateTimer();
+            m_positionTimer.Interval = TimeSpan.FromMilliseconds(250);
+            m_positionTimer.Tick += (_, _) => RefreshPosition();
+            m_positionTimer.Start();
+
+            m_volumeRefreshTimer = m_dispatcher.CreateTimer();
+            m_volumeRefreshTimer.Interval = TimeSpan.FromSeconds(5);
+            m_volumeRefreshTimer.Tick += (_, _) => RefreshVolume();
+            m_volumeRefreshTimer.Start();
+
+            m_volumeSendTimer = m_dispatcher.CreateTimer();
+            m_volumeSendTimer.Interval = TimeSpan.FromMilliseconds(300);
+            m_volumeSendTimer.IsRepeating = false;
+            m_volumeSendTimer.Tick += (_, _) => m_spotifyConnection.SetVolume((int)VolumeSlider.Value);
+
+            // Seek once the slider stops moving, not for every step of a drag
+            m_seekTimer = m_dispatcher.CreateTimer();
+            m_seekTimer.Interval = TimeSpan.FromMilliseconds(400);
+            m_seekTimer.IsRepeating = false;
+            m_seekTimer.Tick += (_, _) => m_spotifyConnection.Seek((long)PositionSlider.Value);
         }
 
         private bool IsColorLight(Windows.UI.Color clr)
@@ -154,6 +191,11 @@ namespace Synaesthesia
             {
                 EvaluateSystemTheme();
             });
+        }
+
+        public void ShowStatus(string status)
+        {
+            m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, () => StatusText.Text = status);
         }
 
         public void OnNowPlayingUpdated()
@@ -275,7 +317,7 @@ namespace Synaesthesia
                                     var episode = m_currentlyPlaying.Item as FullEpisode;
                                     currentTrackName = episode.Name;
                                     currentArtistName = episode.Show.Name;
-                                    currentAlbumName = episode.Show.Publisher;
+                                    // currentAlbumName = episode.Show.;
 
                                     if (episode.Images.Count > 0)
                                     {
@@ -362,7 +404,7 @@ namespace Synaesthesia
 
                     foreach (var device in m_lightingDevices.Values)
                     {
-                        device.m_effect = GetEffectForCurrentMode(device);
+                        device.m_effect = CreateEffect(new HardwareLampDevice(device.m_lampArray));
                         m_playlist.Append(device.m_effect.GetEffect());
                     }
 
@@ -371,33 +413,33 @@ namespace Synaesthesia
             }
         }
 
-        private LightingEffect GetEffectForCurrentMode(LightingDevice device)
+        public LightingEffect CreateEffect(ILampDevice device)
         {
             switch (m_selectedMode)
             {
                 case "AlbumArtwork":
                     {
-                        return new AlbumArtworkEffect(this, device.m_lampArray);
+                        return new AlbumArtworkEffect(this, device);
                     }
                 case "PitchVisualizer":
                     {
-                        return new PitchVisualizerEffect(this, device.m_lampArray);
+                        return new PitchVisualizerEffect(this, device);
                     }
                 case "VolumeVisualizer":
                     {
-                        return new VolumeVisualizerEffect(this, device.m_lampArray);
+                        return new VolumeVisualizerEffect(this, device);
                     }
                 case "Pinwheel":
                     {
-                        return new TempoAndMeterEffect(this, device.m_lampArray, TempoAndMeterEffect.TempoAndMeterEffectStyle.Pinwheel);
+                        return new TempoAndMeterEffect(this, device, TempoAndMeterEffect.TempoAndMeterEffectStyle.Pinwheel);
                     }
                 case "Ripple":
                     {
-                        return new TempoAndMeterEffect(this, device.m_lampArray, TempoAndMeterEffect.TempoAndMeterEffectStyle.Ripple);
+                        return new TempoAndMeterEffect(this, device, TempoAndMeterEffect.TempoAndMeterEffectStyle.Ripple);
                     }
                 case "Flash":
                     {
-                        return new TempoAndMeterEffect(this, device.m_lampArray, TempoAndMeterEffect.TempoAndMeterEffectStyle.Flash);
+                        return new TempoAndMeterEffect(this, device, TempoAndMeterEffect.TempoAndMeterEffectStyle.Flash);
                     }
                 default:
                     {
@@ -438,6 +480,103 @@ namespace Synaesthesia
             }
 
             return "";
+        }
+
+        private void PreviewButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (m_previewWindow == null)
+            {
+                m_previewWindow = new PreviewWindow(this);
+                m_previewWindow.Closed += (_, _) => m_previewWindow = null;
+            }
+
+            m_previewWindow.Activate();
+        }
+
+        private void RefreshPosition()
+        {
+            // Leave the slider alone while a seek is waiting to be sent
+            if (m_seekTimer.IsRunning)
+            {
+                return;
+            }
+
+            var playing = m_spotifyConnection.GetCurrentlyPlaying();
+            long duration = playing?.Item switch
+            {
+                FullTrack track => track.DurationMs,
+                FullEpisode episode => episode.DurationMs,
+                _ => 0
+            };
+
+            long position = 0;
+            if (duration > 0)
+            {
+                // Spotify is asked once a second, so fill in the time since its last answer
+                position = playing.ProgressMs ?? 0;
+                if (playing.IsPlaying)
+                {
+                    position += Environment.TickCount64 - m_spotifyConnection.FetchedAt;
+                }
+
+                position = Math.Clamp(position, 0, duration);
+            }
+
+            m_updatingPosition = true;
+            PositionSlider.IsEnabled = duration > 0;
+            PositionSlider.Maximum = duration;
+            PositionSlider.Value = position;
+            m_updatingPosition = false;
+
+            ElapsedText.Text = FormatTime(position);
+            DurationText.Text = FormatTime(duration);
+        }
+
+        private static string FormatTime(long ms)
+        {
+            var time = TimeSpan.FromMilliseconds(ms);
+            return time.ToString(time.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss");
+        }
+
+        private void PositionSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
+        {
+            if (m_updatingPosition || m_seekTimer == null)
+            {
+                return;
+            }
+
+            ElapsedText.Text = FormatTime((long)e.NewValue);
+            m_seekTimer.Stop();
+            m_seekTimer.Start();
+        }
+
+        private async void RefreshVolume()
+        {
+            var volume = await m_spotifyConnection.GetVolume();
+
+            // Don't overwrite a change that is still waiting to be sent
+            if (m_volumeSendTimer.IsRunning)
+            {
+                return;
+            }
+
+            m_updatingVolume = true;
+            VolumeSlider.IsEnabled = volume != null;
+            VolumeSlider.Value = volume ?? 0;
+            VolumeText.Text = volume?.ToString() ?? "";
+            m_updatingVolume = false;
+        }
+
+        private void VolumeSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
+        {
+            if (m_updatingVolume || m_volumeSendTimer == null)
+            {
+                return;
+            }
+
+            VolumeText.Text = ((int)e.NewValue).ToString();
+            m_volumeSendTimer.Stop();
+            m_volumeSendTimer.Start();
         }
 
         private void PlayPauseButton_Click(object sender, RoutedEventArgs e)

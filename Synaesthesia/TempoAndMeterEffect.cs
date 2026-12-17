@@ -48,7 +48,7 @@ namespace Synaesthesia
 
         private Random m_random = new();
 
-        public TempoAndMeterEffect(MainWindow mainWindow, LampArray lampArray, TempoAndMeterEffectStyle style) :
+        public TempoAndMeterEffect(MainWindow mainWindow, ILampDevice lampArray, TempoAndMeterEffectStyle style) :
             base(mainWindow, lampArray)
         {
             m_style = style;
@@ -137,7 +137,7 @@ namespace Synaesthesia
             return ColorHelper.FromArgb(0xFF, bytes[0], bytes[1], bytes[2]);
         }
 
-        protected override void DoCustomEffectUpdate(LampArrayUpdateRequestedEventArgs args)
+        protected override void DoCustomEffectUpdate()
         {
             lock (m_currentBarAccess)
             {
@@ -299,7 +299,6 @@ namespace Synaesthesia
                 }
             }
 
-            args.SetColorsForIndices(m_lampColors, m_lampIndices);
         }
     }
 }

@@ -12,8 +12,9 @@ namespace Synaesthesia
     {
         private static EmbedIOAuthServer m_server;
 
-        // Replace this with the client ID registered to your app in the Spotify Developer Dashboard
-        private static string m_clientId = "MY_CLIENT_ID";
+        // Set the SPOTIFY_CLIENT_ID environment variable to the client ID registered to your app in the
+        // Spotify Developer Dashboard, or replace the fallback below. PKCE needs no client secret.
+        private static readonly string m_clientId = GetSetting("SPOTIFY_CLIENT_ID", "MY_CLIENT_ID");
 
         private static string m_verifier = "";
 
@@ -21,6 +22,16 @@ namespace Synaesthesia
         private static MainWindow m_mainWindow;
 
         private static CurrentlyPlaying m_currentlyPlaying;
+        private static long m_fetchedAt;
+
+        // Environment.TickCount64 when the current playback state arrived
+        public long FetchedAt => m_fetchedAt;
+
+        private static string GetSetting(string name, string fallback)
+        {
+            var value = Environment.GetEnvironmentVariable(name);
+            return string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
+        }
 
         public SpotifyConnection(MainWindow mainWindow)
         {
@@ -30,8 +41,8 @@ namespace Synaesthesia
 
         private async void InitializeAuthServer()
         {
-            // Make sure "http://localhost:5642/callback" is in your spotify application as redirect uri!
-            m_server = new EmbedIOAuthServer(new Uri("http://localhost:5642/callback"), 5642);
+            // Make sure "http://127.0.0.1:5642/callback" is in your spotify application as redirect uri!
+            m_server = new EmbedIOAuthServer(new Uri("http://127.0.0.1:5642/callback"), 5642);
             await m_server.Start();
 
             m_server.AuthorizationCodeReceived += OnAuthorizationCodeReceived;
@@ -43,15 +54,15 @@ namespace Synaesthesia
             {
                 CodeChallengeMethod = "S256",
                 CodeChallenge = challenge,
-                Scope = new List<string>
-                {
+                Scope =
+                [
                     Scopes.UserReadEmail,
                     Scopes.UserLibraryRead,
                     Scopes.UserReadPlaybackState,
                     Scopes.UserModifyPlaybackState,
                     Scopes.UserReadCurrentlyPlaying,
                     Scopes.UserReadPlaybackPosition
-                }
+                ]
             };
 
             BrowserUtil.Open(request.ToUri());
@@ -60,7 +71,7 @@ namespace Synaesthesia
         private static async Task OnAuthorizationCodeReceived(object sender, AuthorizationCodeResponse response)
         {
             var initialResponse = await new OAuthClient().RequestToken(
-                new PKCETokenRequest(m_clientId, response.Code, new Uri("http://localhost:5642/callback"), m_verifier));
+                new PKCETokenRequest(m_clientId, response.Code, new Uri("http://127.0.0.1:5642/callback"), m_verifier));
 
             var authenticator = new PKCEAuthenticator(m_clientId, initialResponse);
 
@@ -88,11 +99,17 @@ namespace Synaesthesia
                 try
                 {
                     m_currentlyPlaying = await m_spotifyClient.Player.GetCurrentlyPlaying(new PlayerCurrentlyPlayingRequest());
+                    m_fetchedAt = Environment.TickCount64;
+                    m_mainWindow.ShowStatus(m_currentlyPlaying?.Item == null ? "Spotify reports nothing playing" : "");
                     m_mainWindow.OnNowPlayingUpdated();
                 }
-                catch (SpotifyAPI.Web.APIException e)
+                catch (APIException e)
                 {
-                    Console.WriteLine(e.Message);
+                    m_mainWindow.ShowStatus($"Spotify error {(int?)e.Response?.StatusCode}: {e.Message}");
+                }
+                catch (Exception e)
+                {
+                    m_mainWindow.ShowStatus($"Couldn't reach Spotify: {e.Message}");
                 }
             }
 
@@ -118,77 +135,88 @@ namespace Synaesthesia
 
         public async void PlayPause()
         {
-            try
+            await RunPlayerCommand(async player =>
             {
-                if (m_spotifyClient != null)
+                var playing = await RequestCurrentlyPlaying();
+                if (playing != null)
                 {
-                    m_currentlyPlaying = await RequestCurrentlyPlaying();
-                    if (m_currentlyPlaying != null)
+                    if (playing.IsPlaying)
                     {
-                        if (m_currentlyPlaying.IsPlaying)
-                        {
-                            await m_spotifyClient.Player.PausePlayback();
-                        }
-                        else
-                        {
-                            await m_spotifyClient.Player.ResumePlayback();
-                        }
+                        await player.PausePlayback();
+                    }
+                    else
+                    {
+                        await player.ResumePlayback();
                     }
                 }
-            }
-            catch (SpotifyAPI.Web.APIException e)
-            {
-                Console.WriteLine(e.Message);
-            }
+            });
         }
 
         public async void NextTrack()
         {
-            try
-            {
-                if (m_spotifyClient != null)
-                {
-                    await m_spotifyClient.Player.SkipNext();
-                }
-
-                await RequestCurrentlyPlaying();
-            }
-            catch (APIException e)
-            {
-                Console.WriteLine(e.Message);
-            }
+            await RunPlayerCommand(player => player.SkipNext());
         }
 
         public async void PreviousTrack()
         {
+            await RunPlayerCommand(player => player.SkipPrevious());
+        }
+
+        public async void Seek(long positionMs)
+        {
+            await RunPlayerCommand(player => player.SeekTo(new PlayerSeekToRequest(positionMs)));
+        }
+
+        // The callers are async void, so nothing may escape from here or the app closes
+        private async Task RunPlayerCommand(Func<IPlayerClient, Task> command)
+        {
+            if (m_spotifyClient == null)
+            {
+                return;
+            }
+
             try
             {
-                if (m_spotifyClient != null)
-                {
-                    await m_spotifyClient.Player.SkipPrevious();
-                }
-
-                await RequestCurrentlyPlaying();
+                await command(m_spotifyClient.Player);
             }
             catch (APIException e)
             {
-                Console.WriteLine(e.Message);
+                m_mainWindow.ShowStatus($"Spotify error {(int?)e.Response?.StatusCode}: {e.Message}");
+                return;
+            }
+            catch (Exception e)
+            {
+                m_mainWindow.ShowStatus($"Playback control failed: {e.GetType().Name}: {e.Message}");
+                return;
+            }
+
+            await RequestCurrentlyPlaying();
+        }
+
+        // The active device's volume, or null if there isn't one that allows changing it
+        public async Task<int?> GetVolume()
+        {
+            if (m_spotifyClient == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                var playback = await m_spotifyClient.Player.GetCurrentPlayback();
+                var device = playback?.Device;
+                return device != null && device.SupportsVolume ? device.VolumePercent : null;
+            }
+            catch (Exception e)
+            {
+                m_mainWindow.ShowStatus($"Couldn't read the volume: {e.Message}");
+                return null;
             }
         }
 
-        public void ChangeVolume()
+        public async void SetVolume(int percent)
         {
-            try
-            {
-                if (m_spotifyClient != null)
-                {
-                    // m_spotifyClient.Player.SetVolume(new PlayerVolumeRequest());
-                }
-            }
-            catch (APIException e)
-            {
-                Console.WriteLine(e.Message);
-            }
+            await RunPlayerCommand(player => player.SetVolume(new PlayerVolumeRequest(percent)));
         }
     }
 }

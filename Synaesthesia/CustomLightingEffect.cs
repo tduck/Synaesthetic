@@ -104,20 +104,23 @@ namespace Synaesthesia
 
 #nullable disable
 
-        public CustomLightingEffect(MainWindow mainWindow, LampArray lampArray) : base(mainWindow, lampArray)
+        public CustomLightingEffect(MainWindow mainWindow, ILampDevice lampArray) : base(mainWindow, lampArray)
         {
             m_currentlyPlayingRefreshFrameCount = 60;                       // every 2 sec
             m_effectFramesRemaining = m_currentlyPlayingRefreshFrameCount;
-
-            m_effect = new LampArrayCustomEffect(m_lampArray, m_lampIndices);
-            m_effect.UpdateRequested += CustomEffectUpdateRequested;
-            m_effect.UpdateInterval = TimeSpan.FromMilliseconds(m_callbackIntervalMs);
 
             m_lampColors = new Windows.UI.Color[lampArray.LampCount];
         }
 
         public override ILampArrayEffect GetEffect()
         {
+            if (m_effect == null)
+            {
+                m_effect = new LampArrayCustomEffect(HardwareLampArray, m_lampIndices);
+                m_effect.UpdateRequested += CustomEffectUpdateRequested;
+                m_effect.UpdateInterval = TimeSpan.FromMilliseconds(m_callbackIntervalMs);
+            }
+
             return m_effect;
         }
 
@@ -125,16 +128,22 @@ namespace Synaesthesia
         {
             if (sender == m_effect)
             {
-                RefreshNowPlayingIfNeeded();
-
-                DoCustomEffectUpdate(args);
-                UpdateRemainingFrameCount();
-
-                UpdateNowPlaying();
+                args.SetColorsForIndices(RenderFrame(), m_lampIndices);
             }
         }
 
-        protected abstract void DoCustomEffectUpdate(LampArrayUpdateRequestedEventArgs args);
+        public override Windows.UI.Color[] RenderFrame()
+        {
+            RefreshNowPlayingIfNeeded();
+
+            DoCustomEffectUpdate();
+            UpdateRemainingFrameCount();
+
+            UpdateNowPlaying();
+            return m_lampColors;
+        }
+
+        protected abstract void DoCustomEffectUpdate();
 
         private async void UpdateNowPlaying()
         {

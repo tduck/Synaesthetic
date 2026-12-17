@@ -13,7 +13,7 @@ namespace Synaesthesia
     {
         private List<int> m_indicesSortedByX = new();
         
-        public VolumeVisualizerEffect(MainWindow mainWindow, LampArray lampArray) : base(mainWindow, lampArray)
+        public VolumeVisualizerEffect(MainWindow mainWindow, ILampDevice lampArray) : base(mainWindow, lampArray)
         {
             m_indicesSortedByX.AddRange(m_lampIndices);
             m_indicesSortedByX.Sort(delegate (int lhs, int rhs)
@@ -40,7 +40,7 @@ namespace Synaesthesia
             });
         }
 
-        protected override void DoCustomEffectUpdate(LampArrayUpdateRequestedEventArgs args)
+        protected override void DoCustomEffectUpdate()
         {
             if (m_audioAnalysis != null && m_currentlyPlaying != null)
             {
@@ -76,7 +76,6 @@ namespace Synaesthesia
                 }
             }
 
-            args.SetColorsForIndices(m_lampColors, m_lampIndices);
         }
     }
 }

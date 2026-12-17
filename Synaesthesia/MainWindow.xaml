@@ -24,12 +24,37 @@
                     <RowDefinition />
                     <RowDefinition />
                     <RowDefinition />
+                    <RowDefinition />
+                    <RowDefinition />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Now Playing" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="0"/>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Row="0">
+                    <TextBlock Text="Now Playing" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="StatusText" Text="Waiting for Spotify login" TextWrapping="Wrap" HorizontalAlignment="Center" Opacity="0.7"/>
+                </StackPanel>
                 <TextBlock x:Name="TrackNameText" TextTrimming="WordEllipsis" FontFamily="Gotham" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Grid.Row="1" />
                 <TextBlock x:Name="ArtistNameText" TextTrimming="WordEllipsis" FontFamily="Gotham" FontSize="20" HorizontalAlignment="Center" Grid.Row="2" />
                 <TextBlock x:Name="AlbumNameText" TextTrimming="WordEllipsis" FontFamily="Gotham" FontSize="20" HorizontalAlignment="Center" Grid.Row="3" />
-                <Grid Grid.Row="4">
+                <Grid Grid.Row="4" ColumnSpacing="10" Margin="10 0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ElapsedText" Grid.Column="0" Text="0:00" VerticalAlignment="Center"/>
+                    <Slider x:Name="PositionSlider" Grid.Column="1" VerticalAlignment="Center" Minimum="0" IsEnabled="False" IsThumbToolTipEnabled="False" ValueChanged="PositionSlider_ValueChanged"/>
+                    <TextBlock x:Name="DurationText" Grid.Column="2" Text="0:00" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid Grid.Row="6" ColumnSpacing="10" Margin="10 0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="40"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="&#xE767;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"/>
+                    <Slider x:Name="VolumeSlider" Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="100" IsEnabled="False" IsThumbToolTipEnabled="False" ValueChanged="VolumeSlider_ValueChanged"/>
+                    <TextBlock x:Name="VolumeText" Grid.Column="2" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid Grid.Row="5">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*" />
@@ -56,6 +81,7 @@
             </Grid.RowDefinitions>
             <ComboBox Grid.Row="1" Margin="20 0" Header="RGB Effect Mode:" x:Name="LightingModeSelector" SelectionChanged="LightingModeSelectorChanged" />
             <TextBlock Grid.Row="2" Margin="20 0" x:Name="AttachedDevicesText">Connected Devices (0)</TextBlock>
+            <Button Grid.Row="0" Margin="20 0" VerticalAlignment="Center" Content="Open preview" Click="PreviewButton_Click" />
         </Grid>
     </Grid>
 </Window>
