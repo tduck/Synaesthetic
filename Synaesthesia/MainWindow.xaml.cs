@@ -3,30 +3,15 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
-using Microsoft.UI.Xaml.Navigation;
-using SpotifyAPI.Web;
-using Swan;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
-using System.Runtime.ConstrainedExecution;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Threading.Tasks;
 using Windows.Devices.Enumeration;
 using Windows.Devices.Lights;
 using Windows.Devices.Lights.Effects;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
 using Windows.Graphics.Imaging;
-using Windows.Storage.Streams;
-using Windows.UI.Core;
 using Windows.UI.ViewManagement;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -76,9 +61,6 @@ namespace Synaesthesia
 
         private LampArrayEffectPlaylist m_playlist;
 
-        private SpotifyConnection m_spotifyConnection;
-        public SpotifyConnection SpotifyConnection { get => m_spotifyConnection; }
-
         // Windows' "Now Playing" session: track details, artwork, position and playback controls
         private readonly SystemMediaSession m_mediaSession = new();
         internal SystemMediaSession MediaSession { get => m_mediaSession; }
@@ -115,7 +97,6 @@ namespace Synaesthesia
 
             m_mediaSession.Changed += () => m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, UpdateNowPlayingDisplay);
             _ = m_mediaSession.StartAsync();
-            m_spotifyConnection = new SpotifyConnection(this);
             Preview.Start(this);
 
             m_positionTimer = m_dispatcher.CreateTimer();

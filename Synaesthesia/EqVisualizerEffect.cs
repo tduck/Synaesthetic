@@ -50,7 +50,7 @@ namespace Synaesthesia
             var analyzer = AudioAnalyzer.Shared;
             if (!analyzer.IsCapturing)
             {
-                // Nothing to analyse (no output device, or capture failed)
+                // Nothing to analyze (no output device, or capture failed)
                 Array.Fill(m_lampColors, MainWindow.SpotifyGreenColor);
                 return;
             }

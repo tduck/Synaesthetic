@@ -1,16 +1,7 @@
 ﻿using Microsoft.UI;
-using Microsoft.UI.Dispatching;
-using SpotifyAPI.Web;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
-using Windows.Devices.Lights;
-using Windows.Devices.Lights.Effects;
 using Windows.System;
-using Windows.UI;
 
 namespace Synaesthesia
 {
@@ -190,7 +181,7 @@ namespace Synaesthesia
             var analyzer = AudioAnalyzer.Shared;
             if (!analyzer.IsCapturing)
             {
-                // Nothing to analyse (no output device, or capture failed)
+                // Nothing to analyze (no output device, or capture failed)
                 Array.Fill(m_lampColors, MainWindow.SpotifyGreenColor);
                 return;
             }

@@ -17,7 +17,6 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
     <PackageReference Include="SpotifyAPI.Web" Version="7.4.2" />
-    <PackageReference Include="SpotifyAPI.Web.Auth" Version="7.4.2" />
     <Manifest Include="$(ApplicationManifest)" />
     <Content Include="..\LampArrayData\ctrl-keyboard.json" Link="LampArrayData\ctrl-keyboard.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

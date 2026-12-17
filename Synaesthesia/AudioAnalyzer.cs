@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Synaesthesia
 {
-    // Analyses whatever the default output device is playing, as a stand-in for
+    // Analyzes whatever the default output device is playing, as a stand-in for
     // Spotify's Audio Analysis endpoint, which no longer serves this app (HTTP 403).
     internal sealed class AudioAnalyzer : IDisposable
     {
@@ -62,7 +62,7 @@ namespace Synaesthesia
 
         private const int FftExponent = 13;                 // 8192 points: ~6 Hz resolution at 48 kHz, fine enough to tell bass notes apart
         private const int FftSize = 1 << FftExponent;
-        private const int HopSize = 1024;                   // analyse every ~21 ms at 48 kHz, quicker than the 33 ms effect frame
+        private const int HopSize = 1024;                   // analyze every ~21 ms at 48 kHz, quicker than the 33 ms effect frame
         private const float MinPitchHz = 80f;
         private const float MaxPitchHz = 5000f;
         private const float PitchGateDb = -50f;             // below this, report no pitches instead of amplifying noise
@@ -364,7 +364,7 @@ namespace Synaesthesia
 
             if (++m_samplesSinceAnalysis >= HopSize)
             {
-                AnalyseLocked(m_samplesSinceAnalysis);
+                AnalyzeLocked(m_samplesSinceAnalysis);
                 m_samplesSinceAnalysis = 0;
                 m_leftSquares = 0;
                 m_rightSquares = 0;
@@ -380,7 +380,7 @@ namespace Synaesthesia
                 ? targetDb
                 : Math.Max(targetDb, currentDb - LoudnessReleaseDbPerSecond * elapsedSeconds);
 
-        private void AnalyseLocked(int newSamples)
+        private void AnalyzeLocked(int newSamples)
         {
             float elapsedSeconds = (float)newSamples / m_sampleRate;
             m_leftDb = FollowLevel(m_leftDb, ToDb(m_leftSquares / newSamples), elapsedSeconds);

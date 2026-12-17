@@ -1,17 +1,7 @@
-﻿using Microsoft.UI.Dispatching;
-using Microsoft.UI.Xaml.Media.Imaging;
-using SpotifyAPI.Web;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+﻿using System;
 using System.Runtime.InteropServices.WindowsRuntime;
-using System.Text;
-using System.Threading.Tasks;
-using Windows.Devices.Lights;
 using Windows.Devices.Lights.Effects;
 using Windows.Graphics.Imaging;
-using Windows.Storage.Streams;
 
 namespace Synaesthesia
 {

@@ -71,7 +71,6 @@
       <IncludeAssets>build</IncludeAssets>
     </PackageReference>
     <PackageReference Include="SpotifyAPI.Web" Version="7.4.2" />
-    <PackageReference Include="SpotifyAPI.Web.Auth" Version="7.4.2" />
   </ItemGroup>
   <Import Project="$(WapProjPath)\Microsoft.DesktopBridge.targets" />
 </Project>
