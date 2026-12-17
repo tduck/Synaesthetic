@@ -22,6 +22,7 @@ namespace Synaesthesia
         private ILampDevice m_device;
         private LightingEffect m_effect;
         private string m_mode;
+        private bool m_stopped;
 
         private VirtualLampDevice m_fallbackDevice;
         private string m_fallbackError;
@@ -45,6 +46,16 @@ namespace Synaesthesia
             m_timer.Interval = TimeSpan.FromMilliseconds(33);
             m_timer.Tick += (_, _) => RenderFrame();
             m_timer.Start();
+
+            // The window's XAML is torn down after it closes; stop drawing into it first.
+            mainWindow.Closed += (_, _) => Stop();
+        }
+
+        public void Stop()
+        {
+            m_stopped = true;
+            m_timer?.Stop();
+            m_effect = null;
         }
 
         // Shows device, or the CTRL keyboard layout if device is null. Call on the UI thread.
@@ -116,7 +127,8 @@ namespace Synaesthesia
 
         private void RenderFrame()
         {
-            if (m_device == null)
+            // A tick can already be queued when the timer stops
+            if (m_stopped || m_device == null)
             {
                 return;
             }
