@@ -85,7 +85,14 @@
             </Grid.ColumnDefinitions>
             <local:PreviewPanel x:Name="Preview" Grid.Column="1" Grid.RowSpan="3" />
             <ComboBox Grid.Row="1" Margin="20 0" Header="RGB Effect Mode:" x:Name="LightingModeSelector" SelectionChanged="LightingModeSelectorChanged" />
-            <TextBlock Grid.Row="2" Margin="20 0" x:Name="AttachedDevicesText">Connected Devices (0)</TextBlock>
+            <Grid Grid.Row="2" Margin="20 0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" x:Name="AttachedDevicesText">Connected Devices (0)</TextBlock>
+                <ListView Grid.Row="1" x:Name="DeviceList" SelectionMode="Single" SelectionChanged="DeviceList_SelectionChanged" />
+            </Grid>
         </Grid>
     </Grid>
 </Window>

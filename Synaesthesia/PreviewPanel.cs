@@ -9,7 +9,8 @@ using System.IO;
 
 namespace Synaesthesia
 {
-    // Draws the captured keyboard and runs the selected effect on it
+    // Draws a device's lamps and runs the selected effect on them: the device picked in the
+    // device list, or the captured CTRL keyboard layout when none is picked.
     public sealed class PreviewPanel : UserControl
     {
         private const double PixelsPerMeter = 3000;      // pixels per meter, before the Viewbox resizes it
@@ -18,22 +19,45 @@ namespace Synaesthesia
         private MainWindow m_mainWindow;
         private DispatcherQueueTimer m_timer;
         private SolidColorBrush[] m_brushes;
-        private VirtualLampDevice m_device;
+        private ILampDevice m_device;
         private LightingEffect m_effect;
         private string m_mode;
+
+        private VirtualLampDevice m_fallbackDevice;
+        private string m_fallbackError;
 
         public void Start(MainWindow mainWindow)
         {
             m_mainWindow = mainWindow;
-            m_timer = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
 
             try
             {
-                m_device = VirtualLampDevice.Load(System.IO.Path.Combine(AppContext.BaseDirectory, "LampArrayData", "ctrl-keyboard.json"));
+                m_fallbackDevice = VirtualLampDevice.Load(System.IO.Path.Combine(AppContext.BaseDirectory, "LampArrayData", "ctrl-keyboard.json"));
             }
             catch (Exception e)
             {
-                Content = new TextBlock { Text = $"Couldn't load the lamp data: {e.Message}", TextWrapping = TextWrapping.Wrap };
+                m_fallbackError = $"Couldn't load the lamp data: {e.Message}";
+            }
+
+            ShowDevice(null, null);
+
+            m_timer = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
+            m_timer.Interval = TimeSpan.FromMilliseconds(33);
+            m_timer.Tick += (_, _) => RenderFrame();
+            m_timer.Start();
+        }
+
+        // Shows device, or the CTRL keyboard layout if device is null. Call on the UI thread.
+        public void ShowDevice(ILampDevice device, string name)
+        {
+            m_device = device ?? m_fallbackDevice;
+            m_effect = null;
+            m_mode = null;                              // make RenderFrame create the effect for this device
+
+            if (m_device == null)
+            {
+                m_brushes = null;
+                Content = new TextBlock { Text = m_fallbackError, TextWrapping = TextWrapping.Wrap };
                 return;
             }
 
@@ -63,19 +87,40 @@ namespace Synaesthesia
                 canvas.Children.Add(lamp);
             }
 
-            Content = new Grid
+            var caption = new TextBlock
+            {
+                Text = device != null ? name : $"{m_fallbackDevice.Name} (sample layout)",
+                Foreground = new SolidColorBrush(Colors.LightGray),
+                Opacity = 0.8,
+                Margin = new Thickness(0, 0, 0, 6)
+            };
+            Grid.SetRow(caption, 0);
+
+            var viewbox = new Viewbox { Child = canvas };
+            Grid.SetRow(viewbox, 1);
+
+            var grid = new Grid
             {
                 Background = new SolidColorBrush(Colors.Black),
                 Padding = new Thickness(10),
-                Children = { new Viewbox { Child = canvas } }
+                RowDefinitions =
+                {
+                    new RowDefinition { Height = GridLength.Auto },
+                    new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }
+                }
             };
-            m_timer.Interval = TimeSpan.FromMilliseconds(33);
-            m_timer.Tick += (_, _) => RenderFrame();
-            m_timer.Start();
+            grid.Children.Add(caption);
+            grid.Children.Add(viewbox);
+            Content = grid;
         }
 
         private void RenderFrame()
         {
+            if (m_device == null)
+            {
+                return;
+            }
+
             if (m_mode != m_mainWindow.SelectedMode)
             {
                 m_mode = m_mainWindow.SelectedMode;
@@ -88,7 +133,7 @@ namespace Synaesthesia
             }
 
             var colors = m_effect.RenderFrame();
-            for (int i = 0; i < m_brushes.Length; i++)
+            for (int i = 0; i < m_brushes.Length && i < colors.Length; i++)
             {
                 // Show alpha as brightness against black
                 var color = colors[i];

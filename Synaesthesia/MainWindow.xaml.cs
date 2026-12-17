@@ -64,6 +64,7 @@ namespace Synaesthesia
 
         private readonly DeviceWatcher m_deviceWatcher = DeviceInformation.CreateWatcher(LampArray.GetDeviceSelector());
         private Dictionary<string, LightingDevice> m_lightingDevices;
+        private bool m_updatingDeviceList;                  // ignore selection changes while the device list is rebuilt
 
         private readonly UISettings m_uiSettings = new();
 
@@ -245,29 +246,77 @@ namespace Synaesthesia
 
         private void Watcher_Removed(DeviceWatcher sender, DeviceInformationUpdate args)
         {
-            if (m_lightingDevices.ContainsKey(args.Id))
+            lock (m_lightingDevices)
             {
-                m_lightingDevices.Remove(args.Id);
-                UpdateConnectedDevicesSummary();
+                if (m_lightingDevices.Remove(args.Id))
+                {
+                    UpdateConnectedDevicesSummary();
+                }
             }
         }
 
+        // Rebuilds the device list on the UI thread, keeping the selected device selected if it's
+        // still connected. If it isn't, the preview falls back to the sample layout.
         private void UpdateConnectedDevicesSummary()
         {
             m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, () =>
             {
-                AttachedDevicesText.Text =  "Connected Devices (" + m_lightingDevices.Count + ")";
-                if (m_lightingDevices.Count > 0)
+                List<LightingDevice> devices;
+                lock (m_lightingDevices)
                 {
-                    AttachedDevicesText.Text += ":";
+                    devices = m_lightingDevices.Values.ToList();
                 }
 
-                AttachedDevicesText.Text += "\n";
-                foreach (var device in m_lightingDevices)
+                AttachedDevicesText.Text = "Connected Devices (" + devices.Count + ")";
+
+                var selectedId = (DeviceList.SelectedItem as ListViewItem)?.Tag as string;
+                ListViewItem stillSelected = null;
+
+                m_updatingDeviceList = true;
+                DeviceList.Items.Clear();
+                foreach (var device in devices)
                 {
-                    AttachedDevicesText.Text += "\t" + device.Value.m_displayName + "\n";
+                    var item = new ListViewItem { Content = device.m_displayName, Tag = device.m_deviceId };
+                    DeviceList.Items.Add(item);
+                    if (device.m_deviceId == selectedId)
+                    {
+                        stillSelected = item;
+                    }
+                }
+                DeviceList.SelectedItem = stillSelected;
+                m_updatingDeviceList = false;
+
+                if (selectedId != null && stillSelected == null)
+                {
+                    Preview.ShowDevice(null, null);
                 }
             });
+        }
+
+        private void DeviceList_SelectionChanged(object sender, SelectionChangedEventArgs args)
+        {
+            if (m_updatingDeviceList)
+            {
+                return;
+            }
+
+            LightingDevice device = null;
+            if ((DeviceList.SelectedItem as ListViewItem)?.Tag is string id)
+            {
+                lock (m_lightingDevices)
+                {
+                    m_lightingDevices.TryGetValue(id, out device);
+                }
+            }
+
+            if (device != null)
+            {
+                Preview.ShowDevice(new HardwareLampDevice(device.m_lampArray), device.m_displayName);
+            }
+            else
+            {
+                Preview.ShowDevice(null, null);
+            }
         }
 
         public void NotifyNowPlayingRequested()
