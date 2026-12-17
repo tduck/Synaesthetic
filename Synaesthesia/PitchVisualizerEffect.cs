@@ -1,6 +1,7 @@
 ﻿using Microsoft.UI;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Windows.System;
 
 namespace Synaesthesia
@@ -41,7 +42,7 @@ namespace Synaesthesia
         /* Assume en-US QWERTY for this effect */
         private static readonly List<PitchVisualInfo> s_pitchInfos =
         [
-            new PitchVisualInfo(Colors.Tan,
+            new PitchVisualInfo(ColorHelper.FromArgb(0xFF, 255, 0, 128),     // rose
             [
                 VirtualKey.Escape,
                 VirtualKey.Tab,
@@ -100,7 +101,7 @@ namespace Synaesthesia
                 VirtualKey.F4,
                 VirtualKey.Space
             ]), /* F */
-            new PitchVisualInfo(Colors.Green,
+            new PitchVisualInfo(ColorHelper.FromArgb(0xFF, 0, 255, 128),     // spring green
             [
                 VirtualKey.F5,
                 VirtualKey.Number6,
@@ -117,7 +118,7 @@ namespace Synaesthesia
                 VirtualKey.N,
                 VirtualKey.M
             ]), /* G */
-            new PitchVisualInfo(Colors.Maroon,
+            new PitchVisualInfo(ColorHelper.FromArgb(0xFF, 0, 128, 255),     // azure
             [
                 VirtualKey.F7,
                 VirtualKey.Number9,
@@ -140,7 +141,7 @@ namespace Synaesthesia
                 (VirtualKey) 0xBD, /* - key */
                 (VirtualKey) 0xBA, /* ; key */
             ]), /* A# */
-            new PitchVisualInfo(Colors.Violet,
+            new PitchVisualInfo(ColorHelper.FromArgb(0xFF, 160, 0, 255),     // purple
             [
                 VirtualKey.F10,
                 (VirtualKey) 0xBB, /* = key */
@@ -155,6 +156,7 @@ namespace Synaesthesia
         internal static Windows.UI.Color ColorFor(int pitchClass) => s_pitchInfos[pitchClass].Color;
 
         private Dictionary<Pitch, List<int>> m_pitchMap = [];
+        private const float RowPenalty = 0.1f;   // how much a different row counts against a key, relative to distance across
 
         public PitchVisualizerEffect(MainWindow mainWindow, ILampDevice lampArray) : base(mainWindow, lampArray)
         {
@@ -176,6 +178,42 @@ namespace Synaesthesia
                         m_pitchMap[pitch] = indices;
                     }
                 }
+
+                AddUnmappedLamps();
+            }
+        }
+
+        // Keys outside the note lists (Alt, the Menu key, the navigation block) and lamps that
+        // aren't keys at all (edge lighting) join the note of the nearest mapped key column:
+        // the closest mapped lamp across the keyboard, with a small penalty for being in another
+        // row. Alt then follows the keys above it, and the whole keyboard lights.
+        private void AddUnmappedLamps()
+        {
+            var noteOf = new Dictionary<int, Pitch>();
+            foreach (var (pitch, indices) in m_pitchMap)
+            {
+                foreach (var index in indices)
+                {
+                    noteOf[index] = pitch;
+                }
+            }
+
+            if (noteOf.Count == 0)
+            {
+                return;
+            }
+
+            var mapped = noteOf.Keys.Select(i => (Index: i, Position: m_lampArray.GetLampInfo(i).Position)).ToArray();
+            for (int i = 0; i < m_lampArray.LampCount; i++)
+            {
+                if (noteOf.ContainsKey(i))
+                {
+                    continue;
+                }
+
+                var position = m_lampArray.GetLampInfo(i).Position;
+                var nearest = mapped.MinBy(m => Math.Abs(m.Position.X - position.X) + RowPenalty * Math.Abs(m.Position.Y - position.Y));
+                m_pitchMap[noteOf[nearest.Index]].Add(i);
             }
         }
 

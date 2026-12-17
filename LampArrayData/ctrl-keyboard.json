@@ -314,7 +314,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 192,
+            "name": "GraveAccent"
+          }
+        ]
       },
       {
         "index": 17,
@@ -507,7 +512,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 189,
+            "name": "Minus"
+          }
+        ]
       },
       {
         "index": 28,
@@ -520,7 +530,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 187,
+            "name": "Equals"
+          }
+        ]
       },
       {
         "index": 29,
@@ -803,7 +818,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 219,
+            "name": "LeftBracket"
+          }
+        ]
       },
       {
         "index": 45,
@@ -816,7 +836,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 221,
+            "name": "RightBracket"
+          }
+        ]
       },
       {
         "index": 46,
@@ -829,7 +854,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 220,
+            "name": "Backslash"
+          }
+        ]
       },
       {
         "index": 47,
@@ -1076,7 +1106,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 186,
+            "name": "Semicolon"
+          }
+        ]
       },
       {
         "index": 61,
@@ -1089,7 +1124,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 222,
+            "name": "Apostrophe"
+          }
+        ]
       },
       {
         "index": 62,
@@ -1268,7 +1308,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 188,
+            "name": "Comma"
+          }
+        ]
       },
       {
         "index": 72,
@@ -1281,7 +1326,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 190,
+            "name": "Period"
+          }
+        ]
       },
       {
         "index": 73,
@@ -1294,7 +1344,12 @@
         "blueLevels": 255,
         "gainLevels": 1,
         "updateLatencyMs": 16,
-        "keys": []
+        "keys": [
+          {
+            "code": 191,
+            "name": "Slash"
+          }
+        ]
       },
       {
         "index": 74,
