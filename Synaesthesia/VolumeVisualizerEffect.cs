@@ -55,7 +55,7 @@ namespace Synaesthesia
             if (!analyzer.IsCapturing)
             {
                 // Nothing to analyze (no output device, or capture failed)
-                Array.Fill(m_lampColors, MainWindow.SpotifyGreenColor);
+                Array.Fill(m_lampColors, MainWindow.NoAudioColor);
                 return;
             }
 

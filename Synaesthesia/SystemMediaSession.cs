@@ -14,9 +14,9 @@ namespace Synaesthesia
 {
     // Follows a media session through Windows' "Now Playing" API (system media transport
     // controls): the same information as the volume flyout's media controls. It follows
-    // whatever is playing, preferring the Spotify desktop app; when nothing is playing it
-    // stays with Spotify, or whichever session Windows treats as current. Needs no Spotify
-    // login, but only sees apps playing on this PC.
+    // whatever is playing, preferring the session Windows treats as current; when nothing is
+    // playing it stays with that session. Needs no account or sign-in, but only sees apps
+    // playing on this PC.
     internal sealed class SystemMediaSession
     {
         // What the session is playing. Any field may be empty; podcasts and videos often have no album.
@@ -34,7 +34,7 @@ namespace Synaesthesia
         public MediaInfo Info => m_info;
 
         // The session's artwork (Bgra8, premultiplied), or null if it has none or there's no
-        // session. Spotify supplies 300x300. A new bitmap replaces it whenever the track changes.
+        // session. Apps choose the size; 300x300 is common. A new bitmap replaces it whenever the track changes.
         public SoftwareBitmap Artwork => m_artwork;
 
         // Raised, on a background thread, when Info or Artwork changes.
@@ -54,10 +54,6 @@ namespace Synaesthesia
                 Debug.WriteLine($"SystemMediaSession: couldn't reach the Windows media sessions: {e.Message}");
             }
         }
-
-        // Spotify's AUMID is "SpotifyAB.SpotifyMusic_...!Spotify" for the Store app and "Spotify.exe" otherwise.
-        private static bool IsSpotify(MediaSession session) =>
-            session.SourceAppUserModelId.Contains("Spotify", StringComparison.OrdinalIgnoreCase);
 
         private static bool IsPlaying(MediaSession session) =>
             session.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
@@ -105,11 +101,10 @@ namespace Synaesthesia
                 var current = m_manager.GetCurrentSession();
                 var playing = sessions.Where(IsPlaying).ToList();
 
-                chosen = playing.FirstOrDefault(IsSpotify)
-                    ?? (current != null && IsPlaying(current) ? current : null)
+                chosen = (current != null && IsPlaying(current) ? current : null)
                     ?? playing.FirstOrDefault()
-                    ?? sessions.FirstOrDefault(IsSpotify)
-                    ?? current;
+                    ?? current
+                    ?? sessions.FirstOrDefault();
             }
             catch (Exception e)
             {

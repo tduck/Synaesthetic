@@ -1,6 +1,6 @@
 # Synaesthesia
 
-An RGB music visualizer for Windows that lights up your keyboard and other RGB devices in time with whatever you're listening to. It works with any app that plays media on your PC, including Spotify, web browsers and Media Player, with no account or sign-in needed.
+An RGB music visualizer for Windows that lights up your keyboard and other RGB devices in time with whatever you're listening to. It works with any app that plays media on your PC, including music and video players and web browsers, with no account or sign-in needed.
 
 ## How it works
 

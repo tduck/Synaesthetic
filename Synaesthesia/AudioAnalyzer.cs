@@ -8,15 +8,14 @@ using System.Threading.Tasks;
 
 namespace Synaesthesia
 {
-    // Analyzes whatever the default output device is playing, as a stand-in for
-    // Spotify's Audio Analysis endpoint, which no longer serves this app (HTTP 403).
+    // Analyzes whatever the default output device is playing, for the audio-reactive effects.
     internal sealed class AudioAnalyzer : IDisposable
     {
         // An immutable result, so effects can read it from any thread.
         public sealed class Snapshot
         {
-            // Strength of each pitch class C..B, scaled so the strongest is 1 (as Spotify's
-            // Segment.Pitches was). All zero when the audio is too quiet to judge.
+            // Strength of each pitch class C..B, scaled so the strongest is 1. All zero when the
+            // audio is too quiet to judge.
             public float[] Pitches { get; init; } = new float[12];
 
             // Level in dBFS, with fast attack and slower release: roughly -60 (quiet) to 0 (full scale).

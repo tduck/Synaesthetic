@@ -81,8 +81,8 @@ namespace Synaesthesia
         }
 
         // A packaged app's process carries the same app ID as its media session (e.g.
-        // "SpotifyAB.SpotifyMusic_...!Spotify"). A desktop app's media session is named after the
-        // app instead: its exe ("Spotify.exe") or a name the app chose ("MSEdge" for msedge.exe).
+        // "Microsoft.ZuneMusic_...!Microsoft.ZuneMusic" for Media Player). A desktop app's media session
+        // is named after the app instead: its exe ("vlc.exe") or a name the app chose ("MSEdge" for msedge.exe).
         private static bool ProcessBelongsTo(uint processId, string appId)
         {
             var packagedId = GetPackagedAppId(processId);

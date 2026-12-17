@@ -46,7 +46,8 @@ namespace Synaesthesia
             public LightingEffect m_effect;
         }
 
-        public static Windows.UI.Color SpotifyGreenColor = ColorHelper.FromArgb(0xFF, 0x1E, 0xD7, 0x60);
+        // Shown by the audio effects when no audio can be captured (no output device, or capture failed)
+        public static readonly Windows.UI.Color NoAudioColor = ColorHelper.FromArgb(0xFF, 0x40, 0x40, 0x40);
 
         private readonly DeviceWatcher m_deviceWatcher = DeviceInformation.CreateWatcher(LampArray.GetDeviceSelector());
         private Dictionary<string, LightingDevice> m_lightingDevices;
