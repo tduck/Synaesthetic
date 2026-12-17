@@ -9,12 +9,7 @@ namespace Synaesthesia
     class EqVisualizerEffect : CustomLightingEffect
     {
         // Gradient up each column, with the stops evenly spaced from bottom to top.
-        private static readonly Windows.UI.Color[] s_gradientStops =
-        [
-            ColorHelper.FromArgb(0xFF, 0x00, 0xFF, 0x00),   // pure green (Colors.Green is a dim 0, 128, 0)
-            Colors.Yellow,                                  // 255, 255, 0
-            Colors.Red,                                     // 255, 0, 0
-        ];
+        private static readonly ColorGradient s_gradient = new(ColorGradient.PureGreen, Colors.Yellow, Colors.Red);
 
         // Worked out once for the device: each lamp's column, its height in the
         // column (0 = bottom row, 1 = top row) and its gradient color.
@@ -46,23 +41,8 @@ namespace Synaesthesia
 
                 // Lamp Y grows toward the front of the device (the bottom row of keys), so invert it.
                 m_lampHeight[i] = depth > 0 ? (maxY - positions[i].Y) / depth : 0;
-                m_gradientColors[i] = GradientColorAt(m_lampHeight[i]);
+                m_gradientColors[i] = s_gradient.At(m_lampHeight[i]);
             }
-        }
-
-        // Linear blend between the two gradient stops either side of position (0 = bottom, 1 = top).
-        private static Windows.UI.Color GradientColorAt(double position)
-        {
-            double scaled = Math.Clamp(position, 0, 1) * (s_gradientStops.Length - 1);
-            int lower = Math.Min((int)scaled, s_gradientStops.Length - 2);
-            double t = scaled - lower;
-
-            var from = s_gradientStops[lower];
-            var to = s_gradientStops[lower + 1];
-            return ColorHelper.FromArgb(0xFF,
-                (byte)Math.Round(from.R + (to.R - from.R) * t),
-                (byte)Math.Round(from.G + (to.G - from.G) * t),
-                (byte)Math.Round(from.B + (to.B - from.B) * t));
         }
 
         protected override bool UsesSpotifyAudioAnalysis => false;

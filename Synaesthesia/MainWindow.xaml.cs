@@ -47,7 +47,8 @@ namespace Synaesthesia
             Pinwheel = 3,
             Ripple = 4,
             Flash = 5,
-            EqVisualizer = 6
+            EqVisualizer = 6,
+            StereoVolume = 7
         };
 
         public class LightingDevice
@@ -448,6 +449,10 @@ namespace Synaesthesia
                 case "EqVisualizer":
                     {
                         return new EqVisualizerEffect(this, device);
+                    }
+                case "StereoVolume":
+                    {
+                        return new StereoVolumeEffect(this, device);
                     }
                 default:
                     {

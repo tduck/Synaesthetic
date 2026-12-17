@@ -22,6 +22,10 @@ namespace Synaesthesia
             // Level in dBFS, with fast attack and slower release: roughly -60 (quiet) to 0 (full scale).
             public float LoudnessDb { get; init; } = SilenceDb;
 
+            // The same for the front left and right channels on their own (both equal on a mono device).
+            public float LeftLoudnessDb { get; init; } = SilenceDb;
+            public float RightLoudnessDb { get; init; } = SilenceDb;
+
             // Level of each frequency band, bass first, from 0 (BandFloorDb or quieter) to
             // 1 (BandCeilingDb or louder). Bands are log-spaced from MinBandHz to MaxBandHz.
             public float[] Bands { get; init; } = new float[BandCount];
@@ -80,6 +84,10 @@ namespace Synaesthesia
         private int m_samplesSinceAnalysis;
         private int m_sampleRate;
         private float m_loudnessDb = SilenceDb;
+        private float m_leftDb = SilenceDb;
+        private float m_rightDb = SilenceDb;
+        private double m_leftSquares;                        // sums of squares since the last analysis
+        private double m_rightSquares;
 
         private MMDeviceEnumerator m_enumerator;
         private MMDeviceNotificationClient m_deviceNotifications;
@@ -232,6 +240,10 @@ namespace Synaesthesia
             m_ringPosition = 0;
             m_samplesSinceAnalysis = 0;
             m_loudnessDb = SilenceDb;
+            m_leftDb = SilenceDb;
+            m_rightDb = SilenceDb;
+            m_leftSquares = 0;
+            m_rightSquares = 0;
             Array.Fill(m_bandDb, SilenceDb);
 
             // Map each FFT bin to its EQ band: band b covers MinBandHz * r^b to MinBandHz * r^(b+1),
@@ -313,34 +325,67 @@ namespace Synaesthesia
 
                 for (int frame = 0; frame < frames; frame++)
                 {
-                    // Mix all channels down to mono.
-                    float sum = 0;
+                    // Mix all channels down to mono, and keep the front left and right (the first
+                    // two channels) apart for stereo levels. A mono device feeds both sides.
+                    float sum = 0, left = 0, right = 0;
                     if (!silent)
                     {
                         int offset = frame * frameSize;
                         for (int channel = 0; channel < channels; channel++)
                         {
-                            var sample = buffer.Slice(offset + channel * bytesPerSample, bytesPerSample);
-                            sum += bytesPerSample == 4
-                                ? BitConverter.ToSingle(sample)
-                                : BitConverter.ToInt16(sample) / 32768f;
+                            var bytes = buffer.Slice(offset + channel * bytesPerSample, bytesPerSample);
+                            float sample = bytesPerSample == 4
+                                ? BitConverter.ToSingle(bytes)
+                                : BitConverter.ToInt16(bytes) / 32768f;
+                            sum += sample;
+                            if (channel == 0)
+                            {
+                                left = sample;
+                            }
+                            if (channel == 1 || channels == 1)
+                            {
+                                right = sample;
+                            }
                         }
                     }
 
-                    m_ring[m_ringPosition] = sum / channels;
-                    m_ringPosition = (m_ringPosition + 1) % FftSize;
-
-                    if (++m_samplesSinceAnalysis >= HopSize)
-                    {
-                        AnalyseLocked(m_samplesSinceAnalysis);
-                        m_samplesSinceAnalysis = 0;
-                    }
+                    AddFrameLocked(sum / channels, left, right);
                 }
             }
         }
 
+        // Takes one frame of audio, and runs the analysis every HopSize frames.
+        private void AddFrameLocked(float mono, float left, float right)
+        {
+            m_ring[m_ringPosition] = mono;
+            m_ringPosition = (m_ringPosition + 1) % FftSize;
+            m_leftSquares += left * left;
+            m_rightSquares += right * right;
+
+            if (++m_samplesSinceAnalysis >= HopSize)
+            {
+                AnalyseLocked(m_samplesSinceAnalysis);
+                m_samplesSinceAnalysis = 0;
+                m_leftSquares = 0;
+                m_rightSquares = 0;
+            }
+        }
+
+        private static float ToDb(double meanSquare) =>
+            meanSquare > 1e-10 ? (float)(10 * Math.Log10(meanSquare)) : SilenceDb;
+
+        // Fast attack, slower release: rises to a louder level at once, falls back at LoudnessReleaseDbPerSecond.
+        private static float FollowLevel(float currentDb, float targetDb, float elapsedSeconds) =>
+            targetDb >= currentDb
+                ? targetDb
+                : Math.Max(targetDb, currentDb - LoudnessReleaseDbPerSecond * elapsedSeconds);
+
         private void AnalyseLocked(int newSamples)
         {
+            float elapsedSeconds = (float)newSamples / m_sampleRate;
+            m_leftDb = FollowLevel(m_leftDb, ToDb(m_leftSquares / newSamples), elapsedSeconds);
+            m_rightDb = FollowLevel(m_rightDb, ToDb(m_rightSquares / newSamples), elapsedSeconds);
+
             // Loudness of the samples that arrived since the last analysis.
             double sumOfSquares = 0;
             for (int i = 1; i <= newSamples; i++)
@@ -349,13 +394,8 @@ namespace Synaesthesia
                 sumOfSquares += sample * sample;
             }
 
-            double rms = Math.Sqrt(sumOfSquares / newSamples);
-            float blockDb = rms > 1e-5 ? (float)(20 * Math.Log10(rms)) : SilenceDb;
-
-            float elapsedSeconds = (float)newSamples / m_sampleRate;
-            m_loudnessDb = blockDb >= m_loudnessDb
-                ? blockDb
-                : Math.Max(blockDb, m_loudnessDb - LoudnessReleaseDbPerSecond * elapsedSeconds);
+            float blockDb = ToDb(sumOfSquares / newSamples);
+            m_loudnessDb = FollowLevel(m_loudnessDb, blockDb, elapsedSeconds);
 
             // Spectrum of the last FftSize samples, oldest first, whenever there's any sound at all.
             bool hasSound = blockDb > SilenceDb;
@@ -390,13 +430,9 @@ namespace Synaesthesia
 
             for (int band = 0; band < BandCount; band++)
             {
-                float meanSquare = 2 * m_bandPower[band] / m_windowPower;
-                float bandDb = meanSquare > 1e-10f ? 10 * MathF.Log10(meanSquare) : SilenceDb;
-
                 // Same fast attack and slower release as the overall loudness, so bars don't flicker.
-                m_bandDb[band] = bandDb >= m_bandDb[band]
-                    ? bandDb
-                    : Math.Max(bandDb, m_bandDb[band] - LoudnessReleaseDbPerSecond * elapsedSeconds);
+                float bandDb = ToDb(2 * m_bandPower[band] / m_windowPower);
+                m_bandDb[band] = FollowLevel(m_bandDb[band], bandDb, elapsedSeconds);
 
                 bands[band] = Math.Clamp((m_bandDb[band] - BandFloorDb) / (BandCeilingDb - BandFloorDb), 0f, 1f);
             }
@@ -444,6 +480,8 @@ namespace Synaesthesia
             {
                 Pitches = pitches,
                 LoudnessDb = m_loudnessDb,
+                LeftLoudnessDb = m_leftDb,
+                RightLoudnessDb = m_rightDb,
                 Bands = bands,
                 Time = DateTime.Now,
             };
