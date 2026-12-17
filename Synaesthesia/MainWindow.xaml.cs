@@ -77,12 +77,15 @@ namespace Synaesthesia
         private readonly DispatcherQueueTimer m_volumeSendTimer;
         private bool m_updatingVolume;
 
+        // Set once the window closes. Its controls are torn down then, and touching one throws
+        // "Catastrophic failure" (E_UNEXPECTED), so timer ticks and queued updates check this first.
+        private bool m_closed;
+
         public MainWindow()
         {
             this.InitializeComponent();
 
-            // Stop loopback capture so its thread doesn't outlive the window
-            this.Closed += (_, _) => AudioAnalyzer.Shutdown();
+            this.Closed += (_, _) => OnClosed();
 
             m_lightingDevices = new Dictionary<string, LightingDevice>();
 
@@ -97,18 +100,18 @@ namespace Synaesthesia
             m_deviceWatcher.Removed += Watcher_Removed;
             m_deviceWatcher.Start();
 
-            m_mediaSession.Changed += () => m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, UpdateNowPlayingDisplay);
+            m_mediaSession.Changed += () => RunOnUIThread(UpdateNowPlayingDisplay);
             _ = m_mediaSession.StartAsync();
             Preview.Start(this);
 
             m_positionTimer = m_dispatcher.CreateTimer();
             m_positionTimer.Interval = TimeSpan.FromMilliseconds(250);
-            m_positionTimer.Tick += (_, _) => RefreshPosition();
+            m_positionTimer.Tick += (_, _) => { if (!m_closed) RefreshPosition(); };
             m_positionTimer.Start();
 
             m_volumeRefreshTimer = m_dispatcher.CreateTimer();
             m_volumeRefreshTimer.Interval = TimeSpan.FromSeconds(1);     // a local call now, so it can follow the mixer closely
-            m_volumeRefreshTimer.Tick += (_, _) => RefreshVolume();
+            m_volumeRefreshTimer.Tick += (_, _) => { if (!m_closed) RefreshVolume(); };
             m_volumeRefreshTimer.Start();
 
             m_volumeSendTimer = m_dispatcher.CreateTimer();
@@ -121,6 +124,30 @@ namespace Synaesthesia
             m_seekTimer.Interval = TimeSpan.FromMilliseconds(400);
             m_seekTimer.IsRepeating = false;
             m_seekTimer.Tick += async (_, _) => await m_mediaSession.TrySeekAsync(TimeSpan.FromMilliseconds(PositionSlider.Value));
+        }
+
+        private void OnClosed()
+        {
+            m_closed = true;
+            m_positionTimer.Stop();
+            m_seekTimer.Stop();
+            m_volumeRefreshTimer.Stop();
+            m_volumeSendTimer.Stop();
+
+            // Stop loopback capture so its thread doesn't outlive the window
+            AudioAnalyzer.Shutdown();
+        }
+
+        // Runs an update on the UI thread, unless the window has closed by the time it gets there
+        private void RunOnUIThread(Action update)
+        {
+            m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, () =>
+            {
+                if (!m_closed)
+                {
+                    update();
+                }
+            });
         }
 
         private bool IsColorLight(Windows.UI.Color clr)
@@ -143,15 +170,12 @@ namespace Synaesthesia
 
         private void Settings_ColorValuesChanged(UISettings sender, object args)
         {
-            m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, () =>
-            {
-                EvaluateSystemTheme();
-            });
+            RunOnUIThread(EvaluateSystemTheme);
         }
 
         public void ShowStatus(string status)
         {
-            m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, () => StatusText.Text = status);
+            RunOnUIThread(() => StatusText.Text = status);
         }
 
         private async void Watcher_Added(DeviceWatcher sender, DeviceInformation args)
@@ -201,7 +225,7 @@ namespace Synaesthesia
         // still connected. If it isn't, the preview falls back to the sample layout.
         private void UpdateConnectedDevicesSummary()
         {
-            m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, () =>
+            RunOnUIThread(() =>
             {
                 List<LightingDevice> devices;
                 lock (m_lightingDevices)
