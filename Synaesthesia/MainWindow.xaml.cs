@@ -46,7 +46,8 @@ namespace Synaesthesia
             VolumeVisualizer = 2,
             Pinwheel = 3,
             Ripple = 4,
-            Flash = 5
+            Flash = 5,
+            EqVisualizer = 6
         };
 
         public class LightingDevice
@@ -443,6 +444,10 @@ namespace Synaesthesia
                 case "Flash":
                     {
                         return new TempoAndMeterEffect(this, device, TempoAndMeterEffect.TempoAndMeterEffectStyle.Flash);
+                    }
+                case "EqVisualizer":
+                    {
+                        return new EqVisualizerEffect(this, device);
                     }
                 default:
                     {

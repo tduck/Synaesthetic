@@ -22,10 +22,20 @@ namespace Synaesthesia
             // Level in dBFS, with fast attack and slower release: roughly -60 (quiet) to 0 (full scale).
             public float LoudnessDb { get; init; } = SilenceDb;
 
+            // Level of each frequency band, bass first, from 0 (BandFloorDb or quieter) to
+            // 1 (BandCeilingDb or louder). Bands are log-spaced from MinBandHz to MaxBandHz.
+            public float[] Bands { get; init; } = new float[BandCount];
+
             public DateTime Time { get; init; } = DateTime.MinValue;
         }
 
         public const float SilenceDb = -100f;
+
+        public const int BandCount = 8;
+        private const float MinBandHz = 40f;
+        private const float MaxBandHz = 16000f;
+        private const float BandFloorDb = -70f;
+        private const float BandCeilingDb = -20f;
 
         private static readonly Lazy<AudioAnalyzer> s_shared = new(() =>
         {
@@ -62,6 +72,10 @@ namespace Synaesthesia
         private readonly float[] m_chroma = new float[12];
         private readonly float[] m_smoothedChroma = new float[12];
         private int[] m_binPitchClass = Array.Empty<int>();  // pitch class of each FFT bin, or -1 if out of range
+        private int[] m_binBand = Array.Empty<int>();        // EQ band of each FFT bin, or -1 if out of range
+        private readonly float[] m_bandPower = new float[BandCount];
+        private readonly float[] m_bandDb = new float[BandCount];
+        private float m_windowPower;                         // mean square of the window, to undo its effect on band levels
         private int m_ringPosition;
         private int m_samplesSinceAnalysis;
         private int m_sampleRate;
@@ -94,10 +108,13 @@ namespace Synaesthesia
 
         private AudioAnalyzer()
         {
+            double windowSquares = 0;
             for (int i = 0; i < FftSize; i++)
             {
                 m_window[i] = (float)FastFourierTransform.HannWindow(i, FftSize);
+                windowSquares += m_window[i] * m_window[i];
             }
+            m_windowPower = (float)(windowSquares / FftSize);
         }
 
         private void Start()
@@ -215,6 +232,19 @@ namespace Synaesthesia
             m_ringPosition = 0;
             m_samplesSinceAnalysis = 0;
             m_loudnessDb = SilenceDb;
+            Array.Fill(m_bandDb, SilenceDb);
+
+            // Map each FFT bin to its EQ band: band b covers MinBandHz * r^b to MinBandHz * r^(b+1),
+            // where r is chosen so the last band ends at MaxBandHz.
+            float bandsPerOctave = BandCount / MathF.Log2(MaxBandHz / MinBandHz);
+            m_binBand = new int[FftSize / 2];
+            for (int bin = 0; bin < m_binBand.Length; bin++)
+            {
+                float frequency = (float)bin * sampleRate / FftSize;
+                m_binBand[bin] = frequency >= MinBandHz && frequency < MaxBandHz
+                    ? Math.Min((int)(MathF.Log2(frequency / MinBandHz) * bandsPerOctave), BandCount - 1)
+                    : -1;
+            }
 
             // Map each FFT bin to the pitch class (C = 0) of the nearest equal-tempered note.
             m_binPitchClass = new int[FftSize / 2];
@@ -327,9 +357,9 @@ namespace Synaesthesia
                 ? blockDb
                 : Math.Max(blockDb, m_loudnessDb - LoudnessReleaseDbPerSecond * elapsedSeconds);
 
-            // Pitch classes from the spectrum of the last FftSize samples, oldest first.
-            var pitches = new float[12];
-            if (blockDb > PitchGateDb)
+            // Spectrum of the last FftSize samples, oldest first, whenever there's any sound at all.
+            bool hasSound = blockDb > SilenceDb;
+            if (hasSound)
             {
                 for (int i = 0; i < FftSize; i++)
                 {
@@ -338,7 +368,43 @@ namespace Synaesthesia
                 }
 
                 FastFourierTransform.FFT(true, FftExponent, m_fftBuffer);
+            }
 
+            // EQ bands. NAudio's forward FFT scales by 1/N, so by Parseval the power in the positive
+            // bins is half the windowed signal's mean square; doubling it and dividing out the window
+            // gives each band's own mean square, so a sine reads at its RMS level, like LoudnessDb.
+            var bands = new float[BandCount];
+            Array.Clear(m_bandPower);
+            if (hasSound)
+            {
+                for (int bin = 0; bin < m_binBand.Length; bin++)
+                {
+                    int band = m_binBand[bin];
+                    if (band >= 0)
+                    {
+                        var c = m_fftBuffer[bin];
+                        m_bandPower[band] += c.X * c.X + c.Y * c.Y;
+                    }
+                }
+            }
+
+            for (int band = 0; band < BandCount; band++)
+            {
+                float meanSquare = 2 * m_bandPower[band] / m_windowPower;
+                float bandDb = meanSquare > 1e-10f ? 10 * MathF.Log10(meanSquare) : SilenceDb;
+
+                // Same fast attack and slower release as the overall loudness, so bars don't flicker.
+                m_bandDb[band] = bandDb >= m_bandDb[band]
+                    ? bandDb
+                    : Math.Max(bandDb, m_bandDb[band] - LoudnessReleaseDbPerSecond * elapsedSeconds);
+
+                bands[band] = Math.Clamp((m_bandDb[band] - BandFloorDb) / (BandCeilingDb - BandFloorDb), 0f, 1f);
+            }
+
+            // Pitch classes, only when the audio is loud enough to judge.
+            var pitches = new float[12];
+            if (blockDb > PitchGateDb)
+            {
                 Array.Clear(m_chroma);
                 for (int bin = 0; bin < m_binPitchClass.Length; bin++)
                 {
@@ -378,6 +444,7 @@ namespace Synaesthesia
             {
                 Pitches = pitches,
                 LoudnessDb = m_loudnessDb,
+                Bands = bands,
                 Time = DateTime.Now,
             };
         }
