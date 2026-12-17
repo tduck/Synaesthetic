@@ -33,7 +33,9 @@ namespace Synaesthesia
             Ripple = 4,
             Flash = 5,
             EqVisualizer = 6,
-            StereoVolume = 7
+            StereoVolume = 7,
+            Fire = 8,
+            AlbumPalette = 9
         };
 
         public class LightingDevice
@@ -361,6 +363,14 @@ namespace Synaesthesia
                 case "StereoVolume":
                     {
                         return new StereoVolumeEffect(this, device);
+                    }
+                case "Fire":
+                    {
+                        return new FireEffect(this, device);
+                    }
+                case "AlbumPalette":
+                    {
+                        return new AlbumPaletteEffect(this, device);
                     }
                 default:
                     {
