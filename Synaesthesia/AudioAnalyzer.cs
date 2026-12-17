@@ -30,6 +30,13 @@ namespace Synaesthesia
             // 1 (BandCeilingDb or louder). Bands are log-spaced from MinBandHz to MaxBandHz.
             public float[] Bands { get; init; } = new float[BandCount];
 
+            // When the last kick drum (or other sudden bass hit) was heard, how hard it hit (about 0.3
+            // to 1), and the typical gap between recent kicks in seconds. Effects watch for KickTime
+            // moving on; it is DateTime.MinValue in silence and before any kick.
+            public DateTime KickTime { get; init; } = DateTime.MinValue;
+            public float KickStrength { get; init; }
+            public float KickGapSeconds { get; init; } = 0.5f;
+
             public DateTime Time { get; init; } = DateTime.MinValue;
         }
 
@@ -88,6 +95,8 @@ namespace Synaesthesia
         private float m_rightDb = SilenceDb;
         private double m_leftSquares;                        // sums of squares since the last analysis
         private double m_rightSquares;
+        private KickDetector m_kicks = new(48000);         // replaced with one for the real sample rate when capture starts
+        private DateTime m_kickTime = DateTime.MinValue;
 
         private MMDeviceEnumerator m_enumerator;
         private MMDeviceNotificationClient m_deviceNotifications;
@@ -245,6 +254,7 @@ namespace Synaesthesia
             m_leftSquares = 0;
             m_rightSquares = 0;
             Array.Fill(m_bandDb, SilenceDb);
+            m_kicks = new KickDetector(sampleRate);
 
             // Map each FFT bin to its EQ band: band b covers MinBandHz * r^b to MinBandHz * r^(b+1),
             // where r is chosen so the last band ends at MaxBandHz.
@@ -361,6 +371,7 @@ namespace Synaesthesia
             m_ringPosition = (m_ringPosition + 1) % FftSize;
             m_leftSquares += left * left;
             m_rightSquares += right * right;
+            m_kicks.AddSample(mono);
 
             if (++m_samplesSinceAnalysis >= HopSize)
             {
@@ -383,6 +394,11 @@ namespace Synaesthesia
         private void AnalyzeLocked(int newSamples)
         {
             float elapsedSeconds = (float)newSamples / m_sampleRate;
+            if (m_kicks.EndHop(newSamples))
+            {
+                m_kickTime = DateTime.Now;
+            }
+
             m_leftDb = FollowLevel(m_leftDb, ToDb(m_leftSquares / newSamples), elapsedSeconds);
             m_rightDb = FollowLevel(m_rightDb, ToDb(m_rightSquares / newSamples), elapsedSeconds);
 
@@ -483,6 +499,9 @@ namespace Synaesthesia
                 LeftLoudnessDb = m_leftDb,
                 RightLoudnessDb = m_rightDb,
                 Bands = bands,
+                KickTime = m_kickTime,
+                KickStrength = m_kicks.Strength,
+                KickGapSeconds = m_kicks.GapSeconds,
                 Time = DateTime.Now,
             };
         }

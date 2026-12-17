@@ -151,6 +151,9 @@ namespace Synaesthesia
             ]) /* B */
         ];
 
+        // The color this effect gives a pitch class (C = 0), so other effects can match it
+        internal static Windows.UI.Color ColorFor(int pitchClass) => s_pitchInfos[pitchClass].Color;
+
         private Dictionary<Pitch, List<int>> m_pitchMap = [];
 
         public PitchVisualizerEffect(MainWindow mainWindow, ILampDevice lampArray) : base(mainWindow, lampArray)
@@ -185,8 +188,6 @@ namespace Synaesthesia
                 Array.Fill(m_lampColors, MainWindow.SpotifyGreenColor);
                 return;
             }
-
-            m_currentlyPlayingIsDirty = false;
 
             if (m_pitchMap.Count == 0)
             {

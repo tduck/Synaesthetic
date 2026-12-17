@@ -29,13 +29,12 @@ namespace Synaesthesia
             AlbumArtwork = 0,
             PitchVisualizer = 1,
             VolumeVisualizer = 2,
-            Pinwheel = 3,
-            Ripple = 4,
-            Flash = 5,
-            EqVisualizer = 6,
-            StereoVolume = 7,
-            Fire = 8,
-            AlbumPalette = 9
+            Ripple = 3,
+            Flash = 4,
+            EqVisualizer = 5,
+            StereoVolume = 6,
+            Fire = 7,
+            AlbumPalette = 8
         };
 
         public class LightingDevice
@@ -344,17 +343,13 @@ namespace Synaesthesia
                     {
                         return new VolumeVisualizerEffect(this, device);
                     }
-                case "Pinwheel":
-                    {
-                        return new TempoAndMeterEffect(this, device, TempoAndMeterEffect.TempoAndMeterEffectStyle.Pinwheel);
-                    }
                 case "Ripple":
                     {
-                        return new TempoAndMeterEffect(this, device, TempoAndMeterEffect.TempoAndMeterEffectStyle.Ripple);
+                        return new RippleEffect(this, device);
                     }
                 case "Flash":
                     {
-                        return new TempoAndMeterEffect(this, device, TempoAndMeterEffect.TempoAndMeterEffectStyle.Flash);
+                        return new FlashEffect(this, device);
                     }
                 case "EqVisualizer":
                     {

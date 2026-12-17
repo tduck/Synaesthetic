@@ -21,6 +21,24 @@ namespace Synaesthesia
             m_stops = stops;
         }
 
+        // A fully saturated, full-brightness color at the given hue in degrees (0 = red, 120 = green, 240 = blue)
+        public static Windows.UI.Color FromHue(float hue)
+        {
+            float sector = (hue % 360 + 360) % 360 / 60;
+            float fraction = sector - MathF.Floor(sector);
+            byte rising = (byte)(255 * fraction);
+            byte falling = (byte)(255 * (1 - fraction));
+            return ((int)sector % 6) switch
+            {
+                0 => ColorHelper.FromArgb(0xFF, 255, rising, 0),
+                1 => ColorHelper.FromArgb(0xFF, falling, 255, 0),
+                2 => ColorHelper.FromArgb(0xFF, 0, 255, rising),
+                3 => ColorHelper.FromArgb(0xFF, 0, falling, 255),
+                4 => ColorHelper.FromArgb(0xFF, rising, 0, 255),
+                _ => ColorHelper.FromArgb(0xFF, 255, 0, falling),
+            };
+        }
+
         // Linear blend between the two stops either side of position (0 = first stop, 1 = last).
         public Windows.UI.Color At(double position)
         {
