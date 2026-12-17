@@ -77,8 +77,6 @@ namespace Synaesthesia
 
             var config = SpotifyClientConfig.CreateDefault().WithAuthenticator(authenticator);
             m_spotifyClient = new SpotifyClient(config);
-
-            m_mainWindow.OnNowPlayingUpdated();
         }
 
         private static async Task OnErrorReceived(object sender, string error, string state)
@@ -100,8 +98,7 @@ namespace Synaesthesia
                 {
                     m_currentlyPlaying = await m_spotifyClient.Player.GetCurrentlyPlaying(new PlayerCurrentlyPlayingRequest());
                     m_fetchedAt = Environment.TickCount64;
-                    m_mainWindow.ShowStatus(m_currentlyPlaying?.Item == null ? "Spotify reports nothing playing" : "");
-                    m_mainWindow.OnNowPlayingUpdated();
+                    m_mainWindow.ShowStatus("");    // clear any earlier error now that Spotify answered
                 }
                 catch (APIException e)
                 {

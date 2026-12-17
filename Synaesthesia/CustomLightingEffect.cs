@@ -26,9 +26,11 @@ namespace Synaesthesia
         protected Dictionary<int, LampFadeout> m_lampFadeouts = new();
         protected int m_fadeoutFrameCount = 10;
 
+        // Spotify playback state and audio analysis, used by the Tempo effects. Nothing fetches them
+        // any more (Spotify's audio analysis returns 403), so those effects stay idle until they get
+        // local beat detection.
         protected CurrentlyPlaying m_currentlyPlaying;
         protected TrackAudioAnalysis m_audioAnalysis;
-        protected string m_currentlyPlayingId = "";
         protected bool m_currentlyPlayingIsDirty = true;
 
         protected Windows.UI.Color[] m_lampColors;
@@ -37,10 +39,9 @@ namespace Synaesthesia
         {
             if (m_currentlyPlaying != null && m_currentlyPlaying.ProgressMs != null)
             {
-                long msNow = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
-                long timestamp = m_mainWindow.CurrentlyPlayingTimestamp;
-
-                var currentSpot = (msNow - timestamp) + m_currentlyPlaying.ProgressMs.Value;
+                // Spotify's Timestamp is when it measured ProgressMs, in Unix milliseconds
+                long msNow = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var currentSpot = (msNow - m_currentlyPlaying.Timestamp) + m_currentlyPlaying.ProgressMs.Value;
                 return (float)currentSpot / 1000.0f;
             }
             else
@@ -106,9 +107,6 @@ namespace Synaesthesia
 
         public CustomLightingEffect(MainWindow mainWindow, ILampDevice lampArray) : base(mainWindow, lampArray)
         {
-            m_currentlyPlayingRefreshFrameCount = 60;                       // every 2 sec
-            m_effectFramesRemaining = m_currentlyPlayingRefreshFrameCount;
-
             m_lampColors = new Windows.UI.Color[lampArray.LampCount];
         }
 
@@ -134,38 +132,10 @@ namespace Synaesthesia
 
         public override Windows.UI.Color[] RenderFrame()
         {
-            RefreshNowPlayingIfNeeded();
-
             DoCustomEffectUpdate();
-            UpdateRemainingFrameCount();
-
-            UpdateNowPlaying();
             return m_lampColors;
         }
 
         protected abstract void DoCustomEffectUpdate();
-
-        // Effects that analyse the audio locally (AudioAnalyzer) don't ask Spotify for it.
-        protected virtual bool UsesSpotifyAudioAnalysis => true;
-
-        private async void UpdateNowPlaying()
-        {
-            m_currentlyPlaying = m_mainWindow.CurrentlyPlaying;
-
-            if (m_mainWindow.CurrentlyPlayingId != m_currentlyPlayingId)
-            {
-                m_currentlyPlayingIsDirty = true;
-                m_currentlyPlayingId = m_mainWindow.CurrentlyPlayingId;
-
-                if (UsesSpotifyAudioAnalysis && m_mainWindow.IsCurrentlyPlayingTrack)
-                {
-                    m_audioAnalysis = await m_mainWindow.SpotifyConnection.GetAudioAnalysis(m_currentlyPlayingId);
-                }
-                else
-                {
-                    m_audioAnalysis = null;
-                }
-            }
-        }
     }
 }

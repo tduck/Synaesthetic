@@ -79,42 +79,13 @@ namespace Synaesthesia
         private SpotifyConnection m_spotifyConnection;
         public SpotifyConnection SpotifyConnection { get => m_spotifyConnection; }
 
-        private CurrentlyPlaying m_currentlyPlaying;
-        public CurrentlyPlaying CurrentlyPlaying { get => m_currentlyPlaying; }
-
-        private long m_lastCurrentlyPlayingRequestedTimestamp = 0;
-
-        private long m_currentlyPlayingTimestamp = 0;
-        public long CurrentlyPlayingTimestamp { get => m_currentlyPlayingTimestamp; }
-
-        public bool IsCurrentlyPlayingTrack
-        {
-            get
-            {
-                if (m_currentlyPlaying != null && m_currentlyPlaying.Item != null)
-                {
-                    return m_currentlyPlaying.Item.Type == ItemType.Track;
-                }
-                else
-                {
-                    // Don't assume we're dealing with a track that will have audio data
-                    return false;
-                }
-            }
-        }
-
-
-        private string m_currentlyPlayingId = "";
-        public string CurrentlyPlayingId { get => m_currentlyPlayingId; }
-
-        // Album artwork mode
-        private string m_currentArtworkUrl = "";
-        public string CurrentArtworkUrl { get => m_currentArtworkUrl; }
+        // Windows' "Now Playing" session: track details, artwork, position and playback controls
+        private readonly SystemMediaSession m_mediaSession = new();
+        internal SystemMediaSession MediaSession { get => m_mediaSession; }
 
         private string m_selectedMode = "";
         public string SelectedMode { get => m_selectedMode; }
 
-        private readonly DispatcherQueueTimer m_nowPlayingTimer;
         private readonly DispatcherQueueTimer m_positionTimer;
         private readonly DispatcherQueueTimer m_seekTimer;
         private bool m_updatingPosition;
@@ -142,14 +113,10 @@ namespace Synaesthesia
             m_deviceWatcher.Removed += Watcher_Removed;
             m_deviceWatcher.Start();
 
+            m_mediaSession.Changed += () => m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, UpdateNowPlayingDisplay);
+            _ = m_mediaSession.StartAsync();
             m_spotifyConnection = new SpotifyConnection(this);
             Preview.Start(this);
-
-            // Poll even when no lighting effect is running
-            m_nowPlayingTimer = m_dispatcher.CreateTimer();
-            m_nowPlayingTimer.Interval = TimeSpan.FromSeconds(1);
-            m_nowPlayingTimer.Tick += (_, _) => LightingEffect.RefreshNowPlayingIfNeeded(this);
-            m_nowPlayingTimer.Start();
 
             m_positionTimer = m_dispatcher.CreateTimer();
             m_positionTimer.Interval = TimeSpan.FromMilliseconds(250);
@@ -157,20 +124,20 @@ namespace Synaesthesia
             m_positionTimer.Start();
 
             m_volumeRefreshTimer = m_dispatcher.CreateTimer();
-            m_volumeRefreshTimer.Interval = TimeSpan.FromSeconds(5);
+            m_volumeRefreshTimer.Interval = TimeSpan.FromSeconds(1);     // a local call now, so it can follow the mixer closely
             m_volumeRefreshTimer.Tick += (_, _) => RefreshVolume();
             m_volumeRefreshTimer.Start();
 
             m_volumeSendTimer = m_dispatcher.CreateTimer();
             m_volumeSendTimer.Interval = TimeSpan.FromMilliseconds(300);
             m_volumeSendTimer.IsRepeating = false;
-            m_volumeSendTimer.Tick += (_, _) => m_spotifyConnection.SetVolume((int)VolumeSlider.Value);
+            m_volumeSendTimer.Tick += (_, _) => AppVolume.SetVolume(m_mediaSession.SourceApp, (float)VolumeSlider.Value / 100);
 
             // Seek once the slider stops moving, not for every step of a drag
             m_seekTimer = m_dispatcher.CreateTimer();
             m_seekTimer.Interval = TimeSpan.FromMilliseconds(400);
             m_seekTimer.IsRepeating = false;
-            m_seekTimer.Tick += (_, _) => m_spotifyConnection.Seek((long)PositionSlider.Value);
+            m_seekTimer.Tick += async (_, _) => await m_mediaSession.TrySeekAsync(TimeSpan.FromMilliseconds(PositionSlider.Value));
         }
 
         private bool IsColorLight(Windows.UI.Color clr)
@@ -202,14 +169,6 @@ namespace Synaesthesia
         public void ShowStatus(string status)
         {
             m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, () => StatusText.Text = status);
-        }
-
-        public void OnNowPlayingUpdated()
-        {
-            m_dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, () =>
-            {
-                RefreshNowPlayingUI();
-            });
         }
 
         private async void Watcher_Added(DeviceWatcher sender, DeviceInformation args)
@@ -319,122 +278,41 @@ namespace Synaesthesia
             }
         }
 
-        public void NotifyNowPlayingRequested()
+        private SoftwareBitmap m_shownSystemArtwork;
+
+        // Fills in the Now Playing section from Windows' media session, on the UI thread.
+        private async void UpdateNowPlayingDisplay()
         {
-            if (m_spotifyConnection != null)
+            var info = m_mediaSession.Info;
+            TrackNameText.Text = info?.Title ?? "";
+            ArtistNameText.Text = info?.Artist ?? "";
+            AlbumNameText.Text = info?.Album ?? "";
+
+            var artwork = info != null ? m_mediaSession.Artwork : null;
+            if (artwork == m_shownSystemArtwork)
             {
-                _ = m_spotifyConnection.RequestCurrentlyPlaying();
+                return;
             }
-        }
 
-        public void RefreshNowPlayingUI()
-        {
-            var lastTrackId = m_currentlyPlayingId;
-
-            // Save the current timestamp along with this call to help us know where we are in the track
-            // (will help us not peg the Spotify servers for a constant progress report -- we can infer it
-            // based on how many milliseconds we are beyond the last time we queried this)
-            var currentlyPlaying = m_spotifyConnection.GetCurrentlyPlaying();
-
-            lock (m_currentlyPlayingId)
+            m_shownSystemArtwork = artwork;
+            try
             {
-                if (currentlyPlaying == null)
-                {
-                    return;
-                }
-
-                if (currentlyPlaying.Timestamp > m_lastCurrentlyPlayingRequestedTimestamp)
-                {
-                    m_lastCurrentlyPlayingRequestedTimestamp = currentlyPlaying.Timestamp;
-
-                    m_currentlyPlaying = currentlyPlaying;
-                    m_currentlyPlayingTimestamp = DateTime.Now.Ticks / TimeSpan.TicksPerMillisecond;
-                }
-
-                if (m_currentlyPlaying != null)
-                {
-                    // Have we changed tracks? If so, update the UI.
-                    var currentlyPlayingId = GetCurrentlyPlayingId();
-                    if (lastTrackId != currentlyPlayingId)
-                    {
-                        m_currentlyPlayingId = currentlyPlayingId;
-
-                        var currentTrackName = "";
-                        var currentArtistName = "";
-                        var currentAlbumName = "";
-                        var currentArtwork = "";
-
-                        switch (m_currentlyPlaying.CurrentlyPlayingType)
-                        {
-                            case "episode":
-                                {
-                                    var episode = m_currentlyPlaying.Item as FullEpisode;
-                                    currentTrackName = episode.Name;
-                                    currentArtistName = episode.Show.Name;
-                                    // currentAlbumName = episode.Show.;
-
-                                    if (episode.Images.Count > 0)
-                                    {
-                                        currentArtwork = episode.Images[0].Url;
-                                    }
-
-                                    break;
-                                }
-                            case "track":
-                                {
-                                    var track = m_currentlyPlaying.Item as FullTrack;
-                                    currentTrackName = track.Name;
-
-                                    foreach (var artist in track.Artists)
-                                    {
-                                        if (currentArtistName != "")
-                                        {
-                                            currentArtistName += ", ";
-                                        }
-
-                                        currentArtistName += artist.Name;
-                                    }
-
-                                    currentAlbumName = track.Album.Name;
-
-                                    if (track.Album.Images.Count > 0)
-                                    {
-                                        currentArtwork = track.Album.Images[0].Url;
-                                    }
-
-                                    break;
-                                }
-                            default:
-                                break;
-                        }
-
-                        TrackNameText.Text = currentTrackName;
-                        ArtistNameText.Text = currentArtistName;
-                        AlbumNameText.Text = currentAlbumName;
-
-                        if (currentArtwork != "")
-                        {
-                            try
-                            {
-                                if (m_currentArtworkUrl != currentArtwork)
-                                {
-                                    m_currentArtworkUrl = currentArtwork;
-                                    AlbumArtwork.Source = new BitmapImage(new Uri(currentArtwork));
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                Console.WriteLine(ex.Message);
-                                m_currentArtworkUrl = "";
-                                AlbumArtwork.Source = null;
-                            }
-                        }
-                    }
-                }
-                else
+                if (artwork == null)
                 {
                     AlbumArtwork.Source = null;
                 }
+                else
+                {
+                    var source = new SoftwareBitmapSource();
+                    AlbumArtwork.Source = source;
+                    await source.SetBitmapAsync(artwork);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Couldn't show the album artwork: {ex.Message}");
+                m_shownSystemArtwork = null;
+                AlbumArtwork.Source = null;
             }
         }
 
@@ -520,30 +398,6 @@ namespace Synaesthesia
             }
         }
 
-        private string GetCurrentlyPlayingId()
-        {
-            if (m_currentlyPlaying != null)
-            {
-                switch (m_currentlyPlaying.CurrentlyPlayingType)
-                {
-                    case "episode":
-                        {
-                            var episode = m_currentlyPlaying.Item as FullEpisode;
-                            return episode.Id;
-                        }
-                    case "track":
-                        {
-                            var track = m_currentlyPlaying.Item as FullTrack;
-                            return track.Id;
-                        }
-                    default:
-                        break;
-                }
-            }
-
-            return "";
-        }
-
         private void RefreshPosition()
         {
             // Leave the slider alone while a seek is waiting to be sent
@@ -552,29 +406,12 @@ namespace Synaesthesia
                 return;
             }
 
-            var playing = m_spotifyConnection.GetCurrentlyPlaying();
-            long duration = playing?.Item switch
-            {
-                FullTrack track => track.DurationMs,
-                FullEpisode episode => episode.DurationMs,
-                _ => 0
-            };
-
-            long position = 0;
-            if (duration > 0)
-            {
-                // Spotify is asked once a second, so fill in the time since its last answer
-                position = playing.ProgressMs ?? 0;
-                if (playing.IsPlaying)
-                {
-                    position += Environment.TickCount64 - m_spotifyConnection.FetchedAt;
-                }
-
-                position = Math.Clamp(position, 0, duration);
-            }
+            var timeline = m_mediaSession.GetTimeline();
+            long duration = (long)(timeline?.Duration.TotalMilliseconds ?? 0);
+            long position = (long)(timeline?.Position.TotalMilliseconds ?? 0);
 
             m_updatingPosition = true;
-            PositionSlider.IsEnabled = duration > 0;
+            PositionSlider.IsEnabled = timeline?.CanSeek ?? false;
             PositionSlider.Maximum = duration;
             PositionSlider.Value = position;
             m_updatingPosition = false;
@@ -601,15 +438,17 @@ namespace Synaesthesia
             m_seekTimer.Start();
         }
 
-        private async void RefreshVolume()
+        // The volume slider shows the playing app's volume in the Windows volume mixer
+        private void RefreshVolume()
         {
-            var volume = await m_spotifyConnection.GetVolume();
-
             // Don't overwrite a change that is still waiting to be sent
             if (m_volumeSendTimer.IsRunning)
             {
                 return;
             }
+
+            var level = AppVolume.GetVolume(m_mediaSession.SourceApp);
+            int? volume = level != null ? (int)MathF.Round(level.Value * 100) : null;
 
             m_updatingVolume = true;
             VolumeSlider.IsEnabled = volume != null;
@@ -630,19 +469,20 @@ namespace Synaesthesia
             m_volumeSendTimer.Start();
         }
 
-        private void PlayPauseButton_Click(object sender, RoutedEventArgs e)
+        // The playback buttons control the app Windows' media session is following
+        private async void PlayPauseButton_Click(object sender, RoutedEventArgs e)
         {
-            m_spotifyConnection.PlayPause();
+            await m_mediaSession.TryTogglePlayPauseAsync();
         }
 
-        private void PrevTrackButton_Click(object sender, RoutedEventArgs e)
+        private async void PrevTrackButton_Click(object sender, RoutedEventArgs e)
         {
-            m_spotifyConnection.PreviousTrack();
+            await m_mediaSession.TrySkipPreviousAsync();
         }
 
-        private void NextTrackButton_Click(object sender, RoutedEventArgs e)
+        private async void NextTrackButton_Click(object sender, RoutedEventArgs e)
         {
-            m_spotifyConnection.NextTrack();
+            await m_mediaSession.TrySkipNextAsync();
         }
     }
 }

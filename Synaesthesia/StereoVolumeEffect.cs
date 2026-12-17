@@ -36,8 +36,6 @@ namespace Synaesthesia
             }
         }
 
-        protected override bool UsesSpotifyAudioAnalysis => false;
-
         protected override void DoCustomEffectUpdate()
         {
             var analyzer = AudioAnalyzer.Shared;

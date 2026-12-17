@@ -22,15 +22,11 @@ namespace Synaesthesia
         private SoftwareBitmap m_sampledBitmap;
         private byte[] m_pixels;
 
-        // Album artwork mode
-        private string m_currentArtworkUrl = "";
-        private SoftwareBitmap m_currentArtworkSoftwareBitmap;
+        // The artwork from Windows' media session (see SystemMediaSession), or null if there is none
+        private SoftwareBitmap CurrentArtwork => m_mainWindow.MediaSession.Artwork;
 
         public AlbumArtworkEffect(MainWindow mainWindow, ILampDevice lampArray) : base(mainWindow, lampArray)
         {
-            m_currentlyPlayingRefreshFrameCount = 40;
-            m_effectFramesRemaining = m_currentlyPlayingRefreshFrameCount;
-
             m_previewColors = new Windows.UI.Color[lampArray.LampCount];
         }
 
@@ -49,17 +45,15 @@ namespace Synaesthesia
         // Approximates LampArrayBitmapEffect by sampling the artwork under each lamp
         public override Windows.UI.Color[] RenderFrame()
         {
-            RefreshNowPlayingIfNeeded();
-            UpdateArtworkIfChanged();
-
-            if (m_currentArtworkSoftwareBitmap == null)
+            var artwork = CurrentArtwork;
+            if (artwork == null)
             {
                 return m_previewColors;
             }
 
-            if (m_sampledBitmap != m_currentArtworkSoftwareBitmap)
+            if (m_sampledBitmap != artwork)
             {
-                m_sampledBitmap = m_currentArtworkSoftwareBitmap;
+                m_sampledBitmap = artwork;
                 using var bgra = SoftwareBitmap.Convert(m_sampledBitmap, BitmapPixelFormat.Bgra8);
                 m_pixels = new byte[4 * bgra.PixelWidth * bgra.PixelHeight];
                 bgra.CopyToBuffer(m_pixels.AsBuffer());
@@ -80,35 +74,12 @@ namespace Synaesthesia
             return m_previewColors;
         }
 
-        private async void BitmapEffectUpdateRequested(LampArrayBitmapEffect sender, LampArrayBitmapRequestedEventArgs args)
+        private void BitmapEffectUpdateRequested(LampArrayBitmapEffect sender, LampArrayBitmapRequestedEventArgs args)
         {
-            RefreshNowPlayingIfNeeded();
-
-            if (m_currentArtworkSoftwareBitmap != null)
+            var artwork = CurrentArtwork;
+            if (artwork != null)
             {
-                args.UpdateBitmap(m_currentArtworkSoftwareBitmap);
-            }
-
-            UpdateArtworkIfChanged();
-        }
-
-        private async void UpdateArtworkIfChanged()
-        {
-            // If the artwork URL has changed, schedule updating the bitmap for future callbacks
-            // For a real implementation, we shouldn't download the image twice (Hackathon time constraints)
-            var currentArtwork = m_mainWindow.CurrentArtworkUrl;
-            if (currentArtwork != m_currentArtworkUrl)
-            {
-                m_currentArtworkUrl = currentArtwork;
-
-                // Load image from web
-                var response = await m_mainWindow.HttpClient.GetAsync(currentArtwork);
-                response.EnsureSuccessStatusCode();
-
-                var stream = response.Content.ReadAsStream();
-                IRandomAccessStream randomAccessStream = stream.AsRandomAccessStream();
-                BitmapDecoder decoder = await BitmapDecoder.CreateAsync(randomAccessStream);
-                m_currentArtworkSoftwareBitmap = await decoder.GetSoftwareBitmapAsync();
+                args.UpdateBitmap(artwork);
             }
         }
     }
