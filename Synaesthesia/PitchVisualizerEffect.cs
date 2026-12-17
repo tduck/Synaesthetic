@@ -48,10 +48,10 @@ namespace Synaesthesia
         };
 
         /* Assume en-US QWERTY for this effect */
-        private static readonly List<PitchVisualInfo> s_pitchInfos = new()
-        {
-            new PitchVisualInfo(Colors.Tan, new List<VirtualKey>()
-            {
+        private static readonly List<PitchVisualInfo> s_pitchInfos =
+        [
+            new PitchVisualInfo(Colors.Tan,
+            [
                 VirtualKey.Escape,
                 VirtualKey.Tab,
                 VirtualKey.Shift,
@@ -67,15 +67,15 @@ namespace Synaesthesia
                 VirtualKey.F12,
                 (VirtualKey) 0xC0, /* ~ key */
                 (VirtualKey) 0xDC, /* \ key */
-            }), /* C */ 
-            new PitchVisualInfo(Colors.Magenta, new List<VirtualKey>()
-            {
+            ]), /* C */ 
+            new PitchVisualInfo(Colors.Magenta,
+            [
                 VirtualKey.A,
                 VirtualKey.Q,
                 VirtualKey.Number1,
-            }), /* C# */
-            new PitchVisualInfo(Colors.Lime, new List<VirtualKey>()
-            {
+            ]), /* C# */
+            new PitchVisualInfo(Colors.Lime,
+            [
                 VirtualKey.F1,
                 VirtualKey.Number2,
                 VirtualKey.S,
@@ -83,84 +83,84 @@ namespace Synaesthesia
                 VirtualKey.Z,
                 VirtualKey.W,
                 VirtualKey.LeftWindows
-            }), /* D */ 
-            new PitchVisualInfo(Colors.White, new List<VirtualKey>()
-            {
+            ]), /* D */ 
+            new PitchVisualInfo(Colors.White,
+            [
                 VirtualKey.F2,
                 VirtualKey.Number3,
                 VirtualKey.D,
                 VirtualKey.E
-            }), /* D# */
-            new PitchVisualInfo(Colors.Yellow, new List<VirtualKey>()
-            {
+            ]), /* D# */
+            new PitchVisualInfo(Colors.Yellow,
+            [
                 VirtualKey.F,
                 VirtualKey.V,
                 VirtualKey.C,
                 VirtualKey.R,
                 VirtualKey.Number4,
                 VirtualKey.F3
-            }), /* E */
-            new PitchVisualInfo(Colors.Orange, new List<VirtualKey>()
-            {
+            ]), /* E */
+            new PitchVisualInfo(Colors.Orange,
+            [
                 VirtualKey.G,
                 VirtualKey.B,
                 VirtualKey.T,
                 VirtualKey.Number5,
                 VirtualKey.F4,
                 VirtualKey.Space
-            }), /* F */
-            new PitchVisualInfo(Colors.Green, new List<VirtualKey>()
-            {
+            ]), /* F */
+            new PitchVisualInfo(Colors.Green,
+            [
                 VirtualKey.F5,
                 VirtualKey.Number6,
                 VirtualKey.Number7,
                 VirtualKey.Y,
                 VirtualKey.H
-            }), /* F# */
-            new PitchVisualInfo(Colors.Cyan, new List<VirtualKey>()
-            {
+            ]), /* F# */
+            new PitchVisualInfo(Colors.Cyan,
+            [
                 VirtualKey.F6,
                 VirtualKey.Number8,
                 VirtualKey.U,
                 VirtualKey.J,
                 VirtualKey.N,
                 VirtualKey.M
-            }), /* G */
-            new PitchVisualInfo(Colors.Maroon, new List<VirtualKey>()
-            {
+            ]), /* G */
+            new PitchVisualInfo(Colors.Maroon,
+            [
                 VirtualKey.F7,
                 VirtualKey.Number9,
                 VirtualKey.I,
                 VirtualKey.K
-            }), /* G# */
-            new PitchVisualInfo(Colors.Red, new List<VirtualKey>()
-            {
+            ]), /* G# */
+            new PitchVisualInfo(Colors.Red,
+            [
                 VirtualKey.F8,
                 VirtualKey.Number0,
                 VirtualKey.O,
                 VirtualKey.L,
                 (VirtualKey) 0xBC, /* , key */
                 (VirtualKey) 0xBE, /* . key */
-            }), /* A */
-            new PitchVisualInfo(Colors.Blue, new List<VirtualKey>()
-            {
+            ]), /* A */
+            new PitchVisualInfo(Colors.Blue,
+            [
                 VirtualKey.F9,
                 VirtualKey.P,
                 (VirtualKey) 0xBD, /* - key */
                 (VirtualKey) 0xBA, /* ; key */
-            }), /* A# */
-            new PitchVisualInfo(Colors.Violet, new List<VirtualKey>()
-            {
+            ]), /* A# */
+            new PitchVisualInfo(Colors.Violet,
+            [
                 VirtualKey.F10,
                 (VirtualKey) 0xBB, /* = key */
                 (VirtualKey) 0xDB, /* [ key */
                 (VirtualKey) 0xDD, /* ] key */
                 (VirtualKey) 0xDE, /* ' key */               
                 (VirtualKey) 0xBF /* / key */
-            }) /* B */
-        };
+            ]) /* B */
+        ];
 
-        private Dictionary<Pitch, List<int>> m_pitchMap = new();
+        private Dictionary<Pitch, List<int>> m_pitchMap = [];
 
         public PitchVisualizerEffect(MainWindow mainWindow, ILampDevice lampArray) : base(mainWindow, lampArray)
         {
@@ -171,7 +171,7 @@ namespace Synaesthesia
                     var pitch = (Pitch)i;
                     var pitchInfo = s_pitchInfos[i];
 
-                    List<int> indices = new();
+                    List<int> indices = [];
                     foreach (var vk in pitchInfo.Keys)
                     {
                         indices.AddRange(m_lampArray.GetIndicesForKey(vk));
@@ -185,76 +185,65 @@ namespace Synaesthesia
             }
         }
 
+        protected override bool UsesSpotifyAudioAnalysis => false;
+
         protected override void DoCustomEffectUpdate()
         {
-            if (m_audioAnalysis != null && m_currentlyPlaying != null)
+            var analyzer = AudioAnalyzer.Shared;
+            if (!analyzer.IsCapturing)
             {
-                m_currentlyPlayingIsDirty = false;
-                var currentSpot = GetCurrentSpot();
-                var currentSegment = GetCurrentSegment(currentSpot);
-                if (currentSegment != null)
-                {
-                    var pitches = currentSegment.Pitches;
-                    if (m_pitchMap.Count > 0)
-                    {
-                        for (var i = 0; i < pitches.Count; i++)
-                        {
-                            if (pitches[i] > m_pitchConfidenceThreshold)
-                            {
-                                var pitchMapKeys = m_pitchMap[(Pitch)i];
-                                var pitchInfo = s_pitchInfos[i];
-
-                                for (var j = 0; j < pitchMapKeys.Count; j++)
-                                {
-                                    var key = pitchMapKeys[j];
-                                    var fadeout = new LampFadeout();
-                                    fadeout.Color = pitchInfo.Color;
-                                    fadeout.FramesLeft = m_fadeoutFrameCount;
-                                    m_lampFadeouts[key] = fadeout;
-                                }
-                            }
-                        }
-
-                        for (int i = 0; i < m_lampArray.LampCount; i++)
-                        {
-                            if (m_lampFadeouts.ContainsKey(i))
-                            {
-                                var fadeout = m_lampFadeouts[i];
-                                fadeout.FramesLeft--;
-
-                                if (fadeout.FramesLeft == 0)
-                                {
-                                    m_lampColors[i] = Colors.Black;
-                                    m_lampFadeouts.Remove(i);
-                                }
-                                else
-                                {
-                                    float scale = (float)fadeout.FramesLeft / (float)m_fadeoutFrameCount;
-                                    byte r = (byte)(fadeout.Color.R * scale);
-                                    byte g = (byte)(fadeout.Color.G * scale);
-                                    byte b = (byte)(fadeout.Color.B * scale);
-
-                                    m_lampColors[i] = ColorHelper.FromArgb(0xFF, r, g, b);
-                                    m_lampFadeouts[i] = fadeout;
-                                }
-                            }
-                            else
-                            {
-                                m_lampColors[i] = Colors.Black;
-                            }
-                        }
-                    }
-
-                    else
-                    {
-                        // TODO: Support for non-vk devices
-                    }                    
-
-                }                
-            }
-            else
-            {
+                // Nothing to analyse (no output device, or capture failed)
                 Array.Fill(m_lampColors, MainWindow.SpotifyGreenColor);
+                return;
+            }
+
+            m_currentlyPlayingIsDirty = false;
+
+            if (m_pitchMap.Count == 0)
+            {
+                // TODO: Support for non-vk devices
+                return;
+            }
+
+            // Light the keys of every pitch class that is strong right now. Pitches are scaled
+            // so the strongest is 1, and are all 0 when the audio is near silent.
+            var pitches = analyzer.Latest.Pitches;
+            for (var i = 0; i < pitches.Length; i++)
+            {
+                if (pitches[i] > m_pitchConfidenceThreshold && m_pitchMap.TryGetValue((Pitch)i, out var pitchMapKeys))
+                {
+                    var color = s_pitchInfos[i].Color;
+                    foreach (var key in pitchMapKeys)
+                    {
+                        m_lampFadeouts[key] = new LampFadeout { Color = color, FramesLeft = m_fadeoutFrameCount };
+                    }
+                }
+            }
+
+            for (int i = 0; i < m_lampArray.LampCount; i++)
+            {
+                if (!m_lampFadeouts.TryGetValue(i, out var fadeout))
+                {
+                    m_lampColors[i] = Colors.Black;
+                    continue;
+                }
+
+                fadeout.FramesLeft--;
+                if (fadeout.FramesLeft == 0)
+                {
+                    m_lampColors[i] = Colors.Black;
+                    m_lampFadeouts.Remove(i);
+                }
+                else
+                {
+                    float scale = (float)fadeout.FramesLeft / m_fadeoutFrameCount;
+                    byte r = (byte)(fadeout.Color.R * scale);
+                    byte g = (byte)(fadeout.Color.G * scale);
+                    byte b = (byte)(fadeout.Color.B * scale);
+
+                    m_lampColors[i] = ColorHelper.FromArgb(0xFF, r, g, b);
+                    m_lampFadeouts[i] = fadeout;
+                }
             }
         }
     }

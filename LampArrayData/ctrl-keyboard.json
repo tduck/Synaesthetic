@@ -1,0 +1,2131 @@
+[
+  {
+    "name": "CTRL Keyboard",
+    "kind": "Keyboard",
+    "vendorId": 1240,
+    "productId": 61138,
+    "version": 257,
+    "units": "meters",
+    "boundingBox": {
+      "x": 0.3683,
+      "y": 0.1397,
+      "z": 0.03556
+    },
+    "lampCount": 119,
+    "minUpdateIntervalMs": 16,
+    "supportsVirtualKeys": true,
+    "lamps": [
+      {
+        "index": 0,
+        "x": 0,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 27,
+            "name": "Escape"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "x": 0.027686,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 112,
+            "name": "F1"
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "x": 0.046736,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 113,
+            "name": "F2"
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "x": 0.065786,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 114,
+            "name": "F3"
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "x": 0.084836,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 115,
+            "name": "F4"
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "x": 0.113411,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 116,
+            "name": "F5"
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "x": 0.132461,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 117,
+            "name": "F6"
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "x": 0.151511,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 118,
+            "name": "F7"
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "x": 0.170561,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 119,
+            "name": "F8"
+          }
+        ]
+      },
+      {
+        "index": 9,
+        "x": 0.199136,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 120,
+            "name": "F9"
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "x": 0.218186,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 121,
+            "name": "F10"
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "x": 0.237236,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 122,
+            "name": "F11"
+          }
+        ]
+      },
+      {
+        "index": 12,
+        "x": 0.256286,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 123,
+            "name": "F12"
+          }
+        ]
+      },
+      {
+        "index": 13,
+        "x": 0.284861,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 44,
+            "name": "Snapshot"
+          }
+        ]
+      },
+      {
+        "index": 14,
+        "x": 0.303911,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Undefined",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 145,
+            "name": "Scroll"
+          }
+        ]
+      },
+      {
+        "index": 15,
+        "x": 0.322961,
+        "y": 0.010541,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 19,
+            "name": "Pause"
+          }
+        ]
+      },
+      {
+        "index": 16,
+        "x": 0,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 17,
+        "x": 0.008636,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 49,
+            "name": "Number1"
+          }
+        ]
+      },
+      {
+        "index": 18,
+        "x": 0.027686,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 50,
+            "name": "Number2"
+          }
+        ]
+      },
+      {
+        "index": 19,
+        "x": 0.046736,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 51,
+            "name": "Number3"
+          }
+        ]
+      },
+      {
+        "index": 20,
+        "x": 0.065786,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 52,
+            "name": "Number4"
+          }
+        ]
+      },
+      {
+        "index": 21,
+        "x": 0.084836,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 53,
+            "name": "Number5"
+          }
+        ]
+      },
+      {
+        "index": 22,
+        "x": 0.103886,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 54,
+            "name": "Number6"
+          }
+        ]
+      },
+      {
+        "index": 23,
+        "x": 0.122936,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 55,
+            "name": "Number7"
+          }
+        ]
+      },
+      {
+        "index": 24,
+        "x": 0.141986,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 56,
+            "name": "Number8"
+          }
+        ]
+      },
+      {
+        "index": 25,
+        "x": 0.161036,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 57,
+            "name": "Number9"
+          }
+        ]
+      },
+      {
+        "index": 26,
+        "x": 0.180086,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 48,
+            "name": "Number0"
+          }
+        ]
+      },
+      {
+        "index": 27,
+        "x": 0.199136,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 28,
+        "x": 0.218186,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 29,
+        "x": 0.246761,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 8,
+            "name": "Back"
+          }
+        ]
+      },
+      {
+        "index": 30,
+        "x": 0.284861,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 45,
+            "name": "Insert"
+          }
+        ]
+      },
+      {
+        "index": 31,
+        "x": 0.303911,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 36,
+            "name": "Home"
+          }
+        ]
+      },
+      {
+        "index": 32,
+        "x": 0.322961,
+        "y": 0.039116,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 33,
+            "name": "PageUp"
+          }
+        ]
+      },
+      {
+        "index": 33,
+        "x": 0,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 9,
+            "name": "Tab"
+          }
+        ]
+      },
+      {
+        "index": 34,
+        "x": 0.018161,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 81,
+            "name": "Q"
+          }
+        ]
+      },
+      {
+        "index": 35,
+        "x": 0.037211,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 87,
+            "name": "W"
+          }
+        ]
+      },
+      {
+        "index": 36,
+        "x": 0.05626,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 69,
+            "name": "E"
+          }
+        ]
+      },
+      {
+        "index": 37,
+        "x": 0.075311,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 82,
+            "name": "R"
+          }
+        ]
+      },
+      {
+        "index": 38,
+        "x": 0.094361,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 84,
+            "name": "T"
+          }
+        ]
+      },
+      {
+        "index": 39,
+        "x": 0.113411,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 89,
+            "name": "Y"
+          }
+        ]
+      },
+      {
+        "index": 40,
+        "x": 0.132461,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 85,
+            "name": "U"
+          }
+        ]
+      },
+      {
+        "index": 41,
+        "x": 0.151511,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 73,
+            "name": "I"
+          }
+        ]
+      },
+      {
+        "index": 42,
+        "x": 0.170561,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 79,
+            "name": "O"
+          }
+        ]
+      },
+      {
+        "index": 43,
+        "x": 0.189611,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 80,
+            "name": "P"
+          }
+        ]
+      },
+      {
+        "index": 44,
+        "x": 0.208661,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 45,
+        "x": 0.227711,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 46,
+        "x": 0.25151,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 47,
+        "x": 0.284861,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 46,
+            "name": "Delete"
+          }
+        ]
+      },
+      {
+        "index": 48,
+        "x": 0.303911,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 35,
+            "name": "End"
+          }
+        ]
+      },
+      {
+        "index": 49,
+        "x": 0.322961,
+        "y": 0.058166,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 34,
+            "name": "PageDown"
+          }
+        ]
+      },
+      {
+        "index": 50,
+        "x": 0,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Undefined",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 20,
+            "name": "CapitalLock"
+          }
+        ]
+      },
+      {
+        "index": 51,
+        "x": 0.022936,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 65,
+            "name": "A"
+          }
+        ]
+      },
+      {
+        "index": 52,
+        "x": 0.041986,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 83,
+            "name": "S"
+          }
+        ]
+      },
+      {
+        "index": 53,
+        "x": 0.06101,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 68,
+            "name": "D"
+          }
+        ]
+      },
+      {
+        "index": 54,
+        "x": 0.08006,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 70,
+            "name": "F"
+          }
+        ]
+      },
+      {
+        "index": 55,
+        "x": 0.09911,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 71,
+            "name": "G"
+          }
+        ]
+      },
+      {
+        "index": 56,
+        "x": 0.11816,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 72,
+            "name": "H"
+          }
+        ]
+      },
+      {
+        "index": 57,
+        "x": 0.13721,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 74,
+            "name": "J"
+          }
+        ]
+      },
+      {
+        "index": 58,
+        "x": 0.15626,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 75,
+            "name": "K"
+          }
+        ]
+      },
+      {
+        "index": 59,
+        "x": 0.17531,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 76,
+            "name": "L"
+          }
+        ]
+      },
+      {
+        "index": 60,
+        "x": 0.19436,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 61,
+        "x": 0.21341,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 62,
+        "x": 0.244373,
+        "y": 0.077216,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 13,
+            "name": "Enter"
+          }
+        ]
+      },
+      {
+        "index": 63,
+        "x": 0.001498,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 16,
+            "name": "Shift"
+          },
+          {
+            "code": 160,
+            "name": "LeftShift"
+          }
+        ]
+      },
+      {
+        "index": 64,
+        "x": 0.032461,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 90,
+            "name": "Z"
+          }
+        ]
+      },
+      {
+        "index": 65,
+        "x": 0.051511,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 88,
+            "name": "X"
+          }
+        ]
+      },
+      {
+        "index": 66,
+        "x": 0.070561,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 67,
+            "name": "C"
+          }
+        ]
+      },
+      {
+        "index": 67,
+        "x": 0.089611,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 86,
+            "name": "V"
+          }
+        ]
+      },
+      {
+        "index": 68,
+        "x": 0.108661,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 66,
+            "name": "B"
+          }
+        ]
+      },
+      {
+        "index": 69,
+        "x": 0.127711,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 78,
+            "name": "N"
+          }
+        ]
+      },
+      {
+        "index": 70,
+        "x": 0.146761,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 77,
+            "name": "M"
+          }
+        ]
+      },
+      {
+        "index": 71,
+        "x": 0.165811,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 72,
+        "x": 0.184861,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 73,
+        "x": 0.203911,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": []
+      },
+      {
+        "index": 74,
+        "x": 0.239623,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 16,
+            "name": "Shift"
+          },
+          {
+            "code": 161,
+            "name": "RightShift"
+          }
+        ]
+      },
+      {
+        "index": 75,
+        "x": 0.303911,
+        "y": 0.096266,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 38,
+            "name": "Up"
+          }
+        ]
+      },
+      {
+        "index": 76,
+        "x": 0,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 17,
+            "name": "Control"
+          },
+          {
+            "code": 162,
+            "name": "LeftControl"
+          }
+        ]
+      },
+      {
+        "index": 77,
+        "x": 0.015773,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 91,
+            "name": "LeftWindows"
+          }
+        ]
+      },
+      {
+        "index": 78,
+        "x": 0.039598,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 18,
+            "name": "Menu"
+          },
+          {
+            "code": 164,
+            "name": "LeftMenu"
+          }
+        ]
+      },
+      {
+        "index": 79,
+        "x": 0.111023,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 32,
+            "name": "Space"
+          }
+        ]
+      },
+      {
+        "index": 80,
+        "x": 0.182473,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 18,
+            "name": "Menu"
+          },
+          {
+            "code": 165,
+            "name": "RightMenu"
+          }
+        ]
+      },
+      {
+        "index": 81,
+        "x": 0.206273,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 82,
+        "x": 0.230098,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 93,
+            "name": "Application"
+          }
+        ]
+      },
+      {
+        "index": 83,
+        "x": 0.253898,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 17,
+            "name": "Control"
+          },
+          {
+            "code": 163,
+            "name": "RightControl"
+          }
+        ]
+      },
+      {
+        "index": 84,
+        "x": 0.284861,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 37,
+            "name": "Left"
+          }
+        ]
+      },
+      {
+        "index": 85,
+        "x": 0.303911,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 40,
+            "name": "Down"
+          }
+        ]
+      },
+      {
+        "index": 86,
+        "x": 0.322961,
+        "y": 0.115316,
+        "z": 0.000255,
+        "purposes": "Control",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 39,
+            "name": "Right"
+          }
+        ]
+      },
+      {
+        "index": 87,
+        "x": 0.330784,
+        "y": 0.123062,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 88,
+        "x": 0.301625,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 89,
+        "x": 0.272542,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 90,
+        "x": 0.243459,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 91,
+        "x": 0.214376,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 92,
+        "x": 0.185293,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 93,
+        "x": 0.15621,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 94,
+        "x": 0.127127,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 95,
+        "x": 0.098044,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 96,
+        "x": 0.068961,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 97,
+        "x": 0.039878,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 98,
+        "x": 0.010795,
+        "y": 0.125729,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 99,
+        "x": 0,
+        "y": 0.123062,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 100,
+        "x": 0,
+        "y": 0.092964,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 101,
+        "x": 0,
+        "y": 0.062864,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 102,
+        "x": 0,
+        "y": 0.032766,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 103,
+        "x": 0,
+        "y": 0.002666,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 104,
+        "x": 0.010795,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 105,
+        "x": 0.039878,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 106,
+        "x": 0.068961,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 107,
+        "x": 0.098044,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 108,
+        "x": 0.127127,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 109,
+        "x": 0.15621,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 110,
+        "x": 0.185293,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 111,
+        "x": 0.214376,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 112,
+        "x": 0.243459,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 113,
+        "x": 0.272542,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 114,
+        "x": 0.301625,
+        "y": 0,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 115,
+        "x": 0.330758,
+        "y": 0.002666,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 116,
+        "x": 0.333375,
+        "y": 0.032766,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 117,
+        "x": 0.333375,
+        "y": 0.062864,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      },
+      {
+        "index": 118,
+        "x": 0.333375,
+        "y": 0.092964,
+        "z": 0.000255,
+        "purposes": "Accent",
+        "redLevels": 255,
+        "greenLevels": 255,
+        "blueLevels": 255,
+        "gainLevels": 1,
+        "updateLatencyMs": 16,
+        "keys": [
+          {
+            "code": 0,
+            "name": "None"
+          }
+        ]
+      }
+    ]
+  }
+]

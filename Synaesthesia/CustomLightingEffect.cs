@@ -145,6 +145,9 @@ namespace Synaesthesia
 
         protected abstract void DoCustomEffectUpdate();
 
+        // Effects that analyse the audio locally (AudioAnalyzer) don't ask Spotify for it.
+        protected virtual bool UsesSpotifyAudioAnalysis => true;
+
         private async void UpdateNowPlaying()
         {
             m_currentlyPlaying = m_mainWindow.CurrentlyPlaying;
@@ -154,7 +157,7 @@ namespace Synaesthesia
                 m_currentlyPlayingIsDirty = true;
                 m_currentlyPlayingId = m_mainWindow.CurrentlyPlayingId;
 
-                if (m_mainWindow.IsCurrentlyPlayingTrack)
+                if (UsesSpotifyAudioAnalysis && m_mainWindow.IsCurrentlyPlayingTrack)
                 {
                     m_audioAnalysis = await m_mainWindow.SpotifyConnection.GetAudioAnalysis(m_currentlyPlayingId);
                 }

@@ -10,22 +10,21 @@ using System.IO;
 namespace Synaesthesia
 {
     // Draws the captured keyboard and runs the selected effect on it
-    public sealed class PreviewWindow : Window
+    public sealed class PreviewPanel : UserControl
     {
-        private const double Scale = 3000;      // pixels per meter, before the Viewbox resizes it
+        private const double PixelsPerMeter = 3000;      // pixels per meter, before the Viewbox resizes it
         private const double LampSize = 42;
 
-        private readonly MainWindow m_mainWindow;
-        private readonly DispatcherQueueTimer m_timer;
+        private MainWindow m_mainWindow;
+        private DispatcherQueueTimer m_timer;
         private SolidColorBrush[] m_brushes;
         private VirtualLampDevice m_device;
         private LightingEffect m_effect;
         private string m_mode;
 
-        public PreviewWindow(MainWindow mainWindow)
+        public void Start(MainWindow mainWindow)
         {
             m_mainWindow = mainWindow;
-            Title = "Synaesthesia Preview";
             m_timer = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
 
             try
@@ -40,8 +39,8 @@ namespace Synaesthesia
 
             var canvas = new Canvas
             {
-                Width = m_device.BoundingBox.X * Scale + LampSize,
-                Height = m_device.BoundingBox.Y * Scale + LampSize
+                Width = m_device.BoundingBox.X * PixelsPerMeter + LampSize,
+                Height = m_device.BoundingBox.Y * PixelsPerMeter + LampSize
             };
 
             m_brushes = new SolidColorBrush[m_device.LampCount];
@@ -59,23 +58,20 @@ namespace Synaesthesia
                     Stroke = new SolidColorBrush(Colors.DimGray),
                     StrokeThickness = 1
                 };
-                Canvas.SetLeft(lamp, position.X * Scale);
-                Canvas.SetTop(lamp, position.Y * Scale);
+                Canvas.SetLeft(lamp, position.X * PixelsPerMeter);
+                Canvas.SetTop(lamp, position.Y * PixelsPerMeter);
                 canvas.Children.Add(lamp);
             }
 
             Content = new Grid
             {
                 Background = new SolidColorBrush(Colors.Black),
-                Padding = new Thickness(20),
+                Padding = new Thickness(10),
                 Children = { new Viewbox { Child = canvas } }
             };
-            AppWindow.Resize(new Windows.Graphics.SizeInt32(1100, 500));
-
             m_timer.Interval = TimeSpan.FromMilliseconds(33);
             m_timer.Tick += (_, _) => RenderFrame();
             m_timer.Start();
-            Closed += (_, _) => m_timer.Stop();
         }
 
         private void RenderFrame()

@@ -111,7 +111,6 @@ namespace Synaesthesia
         private string m_selectedMode = "";
         public string SelectedMode { get => m_selectedMode; }
 
-        private PreviewWindow m_previewWindow;
         private readonly DispatcherQueueTimer m_nowPlayingTimer;
         private readonly DispatcherQueueTimer m_positionTimer;
         private readonly DispatcherQueueTimer m_seekTimer;
@@ -123,6 +122,9 @@ namespace Synaesthesia
         public MainWindow()
         {
             this.InitializeComponent();
+
+            // Stop loopback capture so its thread doesn't outlive the window
+            this.Closed += (_, _) => AudioAnalyzer.Shutdown();
 
             m_lightingDevices = new Dictionary<string, LightingDevice>();
 
@@ -138,6 +140,7 @@ namespace Synaesthesia
             m_deviceWatcher.Start();
 
             m_spotifyConnection = new SpotifyConnection(this);
+            Preview.Start(this);
 
             // Poll even when no lighting effect is running
             m_nowPlayingTimer = m_dispatcher.CreateTimer();
@@ -480,17 +483,6 @@ namespace Synaesthesia
             }
 
             return "";
-        }
-
-        private void PreviewButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (m_previewWindow == null)
-            {
-                m_previewWindow = new PreviewWindow(this);
-                m_previewWindow.Closed += (_, _) => m_previewWindow = null;
-            }
-
-            m_previewWindow.Activate();
         }
 
         private void RefreshPosition()

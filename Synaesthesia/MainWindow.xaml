@@ -79,9 +79,13 @@
                 <RowDefinition Height="1*" />
                 <RowDefinition Height="2*" />
             </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <local:PreviewPanel x:Name="Preview" Grid.Column="1" Grid.RowSpan="3" />
             <ComboBox Grid.Row="1" Margin="20 0" Header="RGB Effect Mode:" x:Name="LightingModeSelector" SelectionChanged="LightingModeSelectorChanged" />
             <TextBlock Grid.Row="2" Margin="20 0" x:Name="AttachedDevicesText">Connected Devices (0)</TextBlock>
-            <Button Grid.Row="0" Margin="20 0" VerticalAlignment="Center" Content="Open preview" Click="PreviewButton_Click" />
         </Grid>
     </Grid>
 </Window>
