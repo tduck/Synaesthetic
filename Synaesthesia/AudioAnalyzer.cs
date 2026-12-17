@@ -36,6 +36,15 @@ namespace Synaesthesia
             public float KickStrength { get; init; }
             public float KickGapSeconds { get; init; } = 0.5f;
 
+            // The same for the other parts of the drum kit (see DrumDetector). A snare or hi-hat is
+            // reported a hop or two after it hits, and a crash about a quarter of a second after.
+            public DateTime SnareTime { get; init; } = DateTime.MinValue;
+            public float SnareStrength { get; init; }
+            public DateTime HiHatTime { get; init; } = DateTime.MinValue;
+            public float HiHatStrength { get; init; }
+            public DateTime CrashTime { get; init; } = DateTime.MinValue;
+            public float CrashStrength { get; init; }
+
             public DateTime Time { get; init; } = DateTime.MinValue;
         }
 
@@ -94,8 +103,11 @@ namespace Synaesthesia
         private float m_rightDb = SilenceDb;
         private double m_leftSquares;                        // sums of squares since the last analysis
         private double m_rightSquares;
-        private KickDetector m_kicks = new(48000);         // replaced with one for the real sample rate when capture starts
+        private DrumDetector m_drums = new(48000);          // replaced with one for the real sample rate when capture starts
         private DateTime m_kickTime = DateTime.MinValue;
+        private DateTime m_snareTime = DateTime.MinValue;
+        private DateTime m_hiHatTime = DateTime.MinValue;
+        private DateTime m_crashTime = DateTime.MinValue;
 
         private MMDeviceEnumerator m_enumerator;
         private MMDeviceNotificationClient m_deviceNotifications;
@@ -253,7 +265,7 @@ namespace Synaesthesia
             m_leftSquares = 0;
             m_rightSquares = 0;
             Array.Fill(m_bandDb, SilenceDb);
-            m_kicks = new KickDetector(sampleRate);
+            m_drums = new DrumDetector(sampleRate);
 
             // Map each FFT bin to its EQ band: band b covers MinBandHz * r^b to MinBandHz * r^(b+1),
             // where r is chosen so the last band ends at MaxBandHz.
@@ -370,7 +382,7 @@ namespace Synaesthesia
             m_ringPosition = (m_ringPosition + 1) % FftSize;
             m_leftSquares += left * left;
             m_rightSquares += right * right;
-            m_kicks.AddSample(mono);
+            m_drums.AddSample(mono);
 
             if (++m_samplesSinceAnalysis >= HopSize)
             {
@@ -393,9 +405,23 @@ namespace Synaesthesia
         private void AnalyzeLocked(int newSamples)
         {
             float elapsedSeconds = (float)newSamples / m_sampleRate;
-            if (m_kicks.EndHop(newSamples))
+            m_drums.EndHop(newSamples);
+            var now = DateTime.Now;
+            if (m_drums.Kick)
             {
-                m_kickTime = DateTime.Now;
+                m_kickTime = now;
+            }
+            if (m_drums.Snare)
+            {
+                m_snareTime = now;
+            }
+            if (m_drums.HiHat)
+            {
+                m_hiHatTime = now;
+            }
+            if (m_drums.Crash)
+            {
+                m_crashTime = now;
             }
 
             m_leftDb = FollowLevel(m_leftDb, ToDb(m_leftSquares / newSamples), elapsedSeconds);
@@ -499,8 +525,14 @@ namespace Synaesthesia
                 RightLoudnessDb = m_rightDb,
                 Bands = bands,
                 KickTime = m_kickTime,
-                KickStrength = m_kicks.Strength,
-                KickGapSeconds = m_kicks.GapSeconds,
+                KickStrength = m_drums.KickStrength,
+                KickGapSeconds = m_drums.KickGapSeconds,
+                SnareTime = m_snareTime,
+                SnareStrength = m_drums.SnareStrength,
+                HiHatTime = m_hiHatTime,
+                HiHatStrength = m_drums.HiHatStrength,
+                CrashTime = m_crashTime,
+                CrashStrength = m_drums.CrashStrength,
                 Time = DateTime.Now,
             };
         }

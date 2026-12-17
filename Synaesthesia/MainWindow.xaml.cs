@@ -35,7 +35,8 @@ namespace Synaesthesia
             StereoVolume = 6,
             Spectrogram = 7,
             Fire = 8,
-            AlbumPalette = 9
+            AlbumPalette = 9,
+            DrumDetector = 10
         };
 
         public class LightingDevice
@@ -396,6 +397,10 @@ namespace Synaesthesia
                 case "AlbumPalette":
                     {
                         return new AlbumPaletteEffect(this, device);
+                    }
+                case "DrumDetector":
+                    {
+                        return new DrumDetectorEffect(this, device);
                     }
                 default:
                     {
